@@ -1088,4 +1088,69 @@ $('profile-modal').classList.remove('open');toast('Profile updated!');await refr
  bind();
 })();
 </script>
-<script src="/kalan-github-games.js"></script></body></html>
+<script src="/kalan-github-games.js"></script>
+<style id="kalan-player-upgrade">
+.game-player .kalan-player-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 12px;background:#0d121d;border-bottom:1px solid #263047}
+.game-player .kalan-player-tools button,.game-player .kalan-player-tools a{border:1px solid #343d52;background:#171e2d;border-radius:7px;padding:8px 11px;color:#d7dcef;font-size:10px;font-weight:650;text-decoration:none;cursor:pointer}
+.game-player .kalan-player-tools button:hover,.game-player .kalan-player-tools a:hover{border-color:#b9787b;color:#fff}
+.game-player .kalan-player-tools .kalan-player-spacer{flex:1}
+.game-player .game-player-frame{height:min(78vh,900px);min-height:480px}
+.shell.kalan-immersive .sidebar{display:none!important}
+.shell.kalan-immersive .main{margin-left:0!important;max-width:none!important;padding:10px!important}
+.shell.kalan-immersive .main>.topbar,.shell.kalan-immersive .main>.footer{display:none!important}
+.shell.kalan-immersive .page.active>.page-head{display:none!important}
+.shell.kalan-immersive .page.active .game-player{border-radius:0}
+.shell.kalan-immersive .page.active .game-player-head{padding:8px 12px}
+.shell.kalan-immersive .page.active .game-player-frame{height:calc(100vh - 112px);min-height:300px}
+.shell.kalan-immersive .page.active .game-player-note{display:none}
+@media(max-width:650px){.game-player .game-player-frame{height:65vh;min-height:350px}.game-player .kalan-player-tools button,.game-player .kalan-player-tools a{padding:8px;font-size:9px}}
+</style>
+<script id="kalan-player-upgrade-script">
+(()=> {
+ const shell=document.querySelector('.shell');
+ if(!shell)return;
+ document.querySelectorAll('.game-player').forEach((player,index)=>{
+   if(player.querySelector('.kalan-player-tools'))return;
+   const frame=player.querySelector('.game-player-frame');
+   const iframe=frame?.querySelector('iframe');
+   if(!frame||!iframe)return;
+   const tools=document.createElement('div');
+   tools.className='kalan-player-tools';
+   tools.innerHTML='<button type="button" data-kalan-player="fullscreen">⛶ Fullscreen</button><button type="button" data-kalan-player="immersive">◱ Immersive mode</button><button type="button" data-kalan-player="reload">↻ Reload</button><span class="kalan-player-spacer"></span><a data-kalan-player="open" target="_blank" rel="noopener noreferrer">↗ Open separately</a>';
+   player.insertBefore(tools,frame);
+   const open=tools.querySelector('[data-kalan-player="open"]');
+   const sync=()=>{const src=iframe.getAttribute('src');open.href=src||'about:blank';open.style.opacity=src?'1':'.45';open.style.pointerEvents=src?'auto':'none';};
+   sync();
+   iframe.addEventListener('load',sync);
+   tools.dataset.playerIndex=String(index);
+ });
+ document.addEventListener('click',async event=>{
+   const button=event.target.closest('[data-kalan-player]');
+   if(!button)return;
+   const player=button.closest('.game-player');
+   const frame=player?.querySelector('.game-player-frame');
+   const iframe=frame?.querySelector('iframe');
+   if(!player||!frame||!iframe)return;
+   const action=button.dataset.kalanPlayer;
+   if(action==='fullscreen'){
+     try{if(frame.requestFullscreen)await frame.requestFullscreen();else if(iframe.requestFullscreen)await iframe.requestFullscreen();}
+     catch(_){if(typeof note==='function')note('Fullscreen is unavailable in this browser.');}
+   }else if(action==='immersive'){
+     const active=shell.classList.toggle('kalan-immersive');
+     button.textContent=active?'▣ Exit immersive':'◱ Immersive mode';
+   }else if(action==='reload'){
+     const src=iframe.getAttribute('src');
+     if(!src)return;
+     iframe.src='about:blank';
+     requestAnimationFrame(()=>{iframe.src=src;});
+   }
+ });
+ document.addEventListener('fullscreenchange',()=>{
+   document.querySelectorAll('[data-kalan-player="fullscreen"]').forEach(button=>{
+     button.textContent=document.fullscreenElement?'⛶ Exit fullscreen':'⛶ Fullscreen';
+   });
+ });
+})();
+</script>
+
+</body></html>
