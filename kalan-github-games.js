@@ -2,13 +2,11 @@
   const sources = {
     cool: { name: "Cool2Fun", url: "https://cool2fun.github.io/", note: "A browser-game portal with classic Flash games preserved through Ruffle and modern HTML5 games." },
     hub: { name: "Games Hub", url: "https://sausi-7.github.io/games/", note: "A 140+ game browser launcher. Choose the title from its in-page game selector." },
-    directory: { name: "Games on GitHub", url: "https://gamearians.github.io/games/", note: "An open-source game directory. Some entries are projects or downloads rather than instant browser games." },
     library: { name: "Game Library", url: "https://juw12.github.io/projects/gamelib/", note: "A searchable collection of 334 offline browser games." }
   };
   const games = [
     ["Among Us","cool","Arcade"],["Vex 6","cool","Platformer"],["Vex 5","cool","Platformer"],["Vex 4","cool","Platformer"],["Happy Wheels","cool","Action"],["Tank Trouble","cool","Action"],["Raze 3","cool","Action"],["Kingdom Rush","cool","Strategy"],["Plants vs. Zombies","cool","Strategy"],["Learn to Fly 3","cool","Arcade"],["Papa's Freezeria","cool","Simulation"],["Duck Life 4","cool","Adventure"],
     ["Pac-Man","hub","Arcade"],["Cut the Rope","hub","Puzzle"],["Flappy Bird","hub","Arcade"],["Tetris","hub","Puzzle"],["Doodle Jump","hub","Platformer"],["Crossy Road","hub","Arcade"],["Snake","hub","Arcade"],["2048","hub","Puzzle"],["Chess","hub","Strategy"],["Car Race","hub","Racing"],["Stack Tower","hub","Arcade"],["Wordlee","hub","Puzzle"],
-    ["OpenLara","directory","Adventure"],["BananaBread","directory","Shooter"],["QuakeJS","directory","Shooter"],["Super Mario Bros","directory","Platformer"],["Marble Blast Web","directory","Racing"],["A Dark Room","directory","Adventure"],["Emberwind","directory","Platformer"],["0hh1","directory","Puzzle"],["Lichess","directory","Strategy"],["Command & Conquer clone","directory","Strategy"],
     ["Iron Fist Arena","library","Fighting"],["Ninja Arena","library","Fighting"],["Kaiju Rampage","library","Action"],["Samurai Slash","library","Action"],["Neon Asphalt Racing","library","Racing"],["Turbo Kart GP","library","Racing"],["Terra Sandbox","library","Sandbox"],["Space Explorer","library","Sandbox"],["Zombie Survival","library","Survival"],["Shadow Ninja","library","Action"],["Dungeon Crawl","library","Adventure"],["Boss Rush","library","Action"],["Dragon Haven","library","Strategy"],["Empire Builder","library","Strategy"],["Rooftop Run","library","Platformer"],["Dino Run","library","Arcade"]
   ];
   const root = document.getElementById("page-github-games");
@@ -56,7 +54,7 @@
   function render(){
     const q=search.value.trim().toLowerCase(),cat=category.value;
     const rows=games.filter(g=>(cat==="All"||g[2]===cat)&&(!favOnly.checked||favorites.includes(g[0]))&&(!q||(g[0]+" "+sources[g[1]].name+" "+g[2]).toLowerCase().includes(q)));
-    count.textContent=rows.length+" games listed · 4 GitHub Pages collections";
+    count.textContent=rows.length+" games listed · 3 GitHub Pages collections";
     grid.innerHTML=rows.map(g=>'<button class="gg-card" data-gg-game="'+esc(g[0])+'" data-gg-source="'+g[1]+'"><span class="gg-icon">'+(icons[g[2]]||"🎮")+'</span><b>'+esc(g[0])+'</b><small>'+esc(sources[g[1]].name)+' · '+esc(g[2])+'</small><span class="gg-fav" data-gg-fav="'+esc(g[0])+'" title="Favorite">'+(favorites.includes(g[0])?"♥":"＋")+'</span></button>').join("")||'<div class="empty">No games match those filters.</div>';
   }
   function launch(gameName,sourceKey){
