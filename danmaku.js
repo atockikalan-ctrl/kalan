@@ -87,7 +87,7 @@ window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup
 root.querySelectorAll('[data-pilot]').forEach(b=>b.addEventListener('click',()=>selectPilot(Number(b.dataset.pilot))));
 root.querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click',()=>selectDifficulty(Number(b.dataset.diff))));
 $('dm-start').addEventListener('click',()=>startRun());$('dm-resume').addEventListener('click',()=>togglePause());$('dm-quit').addEventListener('click',()=>{cancelAnimationFrame(raf);mode='title';setScreen('title');});
-$('dm-next').addEventListener('click',()=>{if(mode==='over'||mode==='win')startRun();else nextStage();});
+$('dm-next').addEventListener('click',()=>{if(mode==='over'||mode==='win')startRun();else nextStage();});$('dm-clear-next').addEventListener('click',nextStage);
 $('dm-fullscreen').addEventListener('click',async()=>{const el=$('dm-shell');try{if(!document.fullscreenElement)await el.requestFullscreen();else await document.exitFullscreen();}catch(_){$('dm-fullscreen').textContent='Fullscreen unavailable';}});
 $('dm-bomb-button').addEventListener('click',bomb);
 $('dm-play-again').addEventListener('click',startRun);
