@@ -103,6 +103,26 @@ function filterConversations(){
  cards.sort((a,b)=>{const ka=a.dataset.openGroup?'group:'+a.dataset.openGroup:'direct:'+a.dataset.openChat,kb=b.dataset.openGroup?'group:'+b.dataset.openGroup:'direct:'+b.dataset.openChat;return Number(pins.includes(kb))-Number(pins.includes(ka));}).forEach(card=>root.appendChild(card));
 }
 
+/* Shared emoji reactions for direct and group messages. */
+const reactionEmojis=['👍','❤️','😂','😮','😢','🔥'];
+function decorateReactions(){
+ const bubbles=[...document.querySelectorAll('#real-chat-messages .bubble[data-kux-message-id],#real-chat-messages .bubble[data-kux-group-message-id]')];
+ if(!bubbles.length)return;
+ bubbles.forEach(b=>{if(!b.querySelector('[data-kux-reaction-row]')){const row=document.createElement('div');row.dataset.kuxReactionRow='true';row.className='kux-reactions';row.style.cssText='display:flex;gap:4px;flex-wrap:wrap;margin-top:7px';b.appendChild(row);}});
+ const signature=bubbles.map(b=>(b.dataset.kuxMessageId?'d:':'g:')+(b.dataset.kuxMessageId||b.dataset.kuxGroupMessageId)).join(',');
+ if(signature!==reactionSignature){reactionSignature=signature;loadReactions(bubbles);}
+}
+async function loadReactions(bubbles){
+ const direct=bubbles.filter(b=>b.dataset.kuxMessageId).map(b=>b.dataset.kuxMessageId),groups=bubbles.filter(b=>b.dataset.kuxGroupMessageId).map(b=>b.dataset.kuxGroupMessageId);
+ const jobs=[direct.length?db.from('message_reactions').select('id,message_id,user_id,emoji').in('message_id',direct):Promise.resolve({data:[]}),groups.length?db.from('group_message_reactions').select('id,message_id,user_id,emoji').in('message_id',groups):Promise.resolve({data:[]})];
+ const [d,g]=await Promise.all(jobs),rows=[...(d.data||[]).map(x=>({...x,kind:'direct'})),...(g.data||[]).map(x=>({...x,kind:'group'}))];
+ bubbles.forEach(b=>{
+  const id=b.dataset.kuxMessageId||b.dataset.kuxGroupMessageId,kind=b.dataset.kuxMessageId?'direct':'group',mine=rows.filter(r=>r.message_id===id&&r.kind===kind),root=b.querySelector('[data-kux-reaction-row]');
+  if(!root)return;
+  root.innerHTML=reactionEmojis.map(emoji=>{const matches=mine.filter(r=>r.emoji===emoji),active=matches.some(r=>r.user_id===userId);return '<button type="button" class="kux-small-action '+(active?'active':'')+'" data-kux-react="'+esc(id)+'" data-kux-react-kind="'+kind+'" data-kux-react-emoji="'+emoji+'" title="React with '+emoji+'">'+emoji+(matches.length?' '+matches.length:'')+'</button>';}).join('');
+ });
+}
+
 /* Game Night search and copyable invites. */
 function gameNights(){
  const root=$('game-night-list');if(!root)return;
@@ -151,6 +171,16 @@ function mountAll(){discover();mediaPlayer();collections();friends();messages();
 const observer=new MutationObserver(()=>{mediaPlayer();collections();decorateFriends();decorateConversations();decorateNights();});
 observer.observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('click',async event=>{
+  const react=event.target.closest('[data-kux-react]');
+  if(react){
+    if(!userId){toast('Sign in to react to messages.');return;}
+    const table=react.dataset.kuxReactKind==='group'?'group_message_reactions':'message_reactions';
+    const messageId=react.dataset.kuxReact,emoji=react.dataset.kuxReactEmoji;
+    const existing=await db.from(table).select('id').eq('message_id',messageId).eq('user_id',userId).eq('emoji',emoji).maybeSingle();
+    if(existing.data){const result=await db.from(table).delete().eq('id',existing.data.id);if(result.error)toast(result.error.message);}
+    else{const result=await db.from(table).insert({message_id:messageId,user_id:userId,emoji});if(result.error)toast(result.error.message);}
+    reactionSignature='';decorateReactions();return;
+  }
  const fav=event.target.closest('[data-kux-favorite]');
  if(fav){event.stopPropagation();const id=fav.dataset.kuxFavorite,list=favoriteIds(),next=list.includes(id)?list.filter(x=>x!==id):[...list,id];write(userKey('favorite-friends'),next);fav.textContent=next.includes(id)?'★ Favorite':'☆ Favorite';filterFriends();return;}
  const pin=event.target.closest('[data-kux-pin]');
