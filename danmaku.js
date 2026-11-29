@@ -47,9 +47,10 @@ else{if(t%58===0){for(let i=0;i<20;i++){let a=i*TAU/20-t*.02;addBullet(boss.x,bo
 }
 function shoot(){if(frame%7!==0)return;let p=pilots[pilot];if(pilot===0){for(let a of [-.22,-.11,0,.11,.22])shots.push({x:player.x,y:player.y-15,vx:Math.sin(a)*2.8,vy:-8.5,damage:1.1*power,color:p.color});}else if(pilot===1){shots.push({x:player.x-7,y:player.y-16,vx:0,vy:-11,damage:2.2*power,color:p.color},{x:player.x+7,y:player.y-16,vx:0,vy:-11,damage:2.2*power,color:p.color});}else{for(let a of [-.35,0,.35])shots.push({x:player.x,y:player.y-15,vx:Math.sin(a)*2,vy:-7.7,damage:1.3*power,color:p.color,homing:true});}}
 function bomb(){if(bombs<=0||mode!=='play')return;bombs--;bombFlash=45;shake=12;for(const b of bullets)particle(b.x,b.y,b.color,2);bullets=[];if(boss){boss.hp-=65+stage*8;particle(boss.x,boss.y,'#fff2bd',40);}score+=5000;hud();}
-function hit(){if(player.inv>0||mode!=='play')return;lives--;player.inv=130;shake=13;combo=0;particle(player.x,player.y,'#fff',25);if(lives<0){mode='over';setScreen('result');$('dm-result-title').textContent='RUN ENDED';$('dm-result-copy').textContent='You reached stage '+(stage+1)+'. Score: '+score.toLocaleString();$('dm-next').textContent='TRY AGAIN';}hud();}
-function clearStage(){mode='clear';setScreen('game');$('dm-stage-clear').hidden=false;$('dm-clear-score').textContent=score.toLocaleString();$('dm-clear-next').textContent=stage===5?'VIEW RESULTS':'NEXT STAGE';}
-function nextStage(){if(stage<5){stage++;startStage();}else{mode='win';setScreen('result');$('dm-result-title').textContent='THE SKY IS YOURS';$('dm-result-copy').textContent='Campaign cleared! Final score: '+score.toLocaleString();$('dm-next').textContent='PLAY AGAIN';}}
+function hit(){if(player.inv>0||mode!=='play')return;lives--;player.inv=130;shake=13;combo=0;particle(player.x,player.y,'#fff',25);if(lives<=0){mode='over';saveBest();setScreen('result');$('dm-result-title').textContent='RUN ENDED';$('dm-result-copy').textContent='You reached stage '+(stage+1)+'. Score: '+score.toLocaleString();$('dm-next').textContent='TRY AGAIN';}hud();}
+function saveBest(){if(score>best){best=score;try{localStorage.setItem('danmaku-best',String(best));}catch(_){}}hud();}
+function clearStage(){saveBest();mode='clear';setScreen('game');$('dm-stage-clear').hidden=false;$('dm-clear-score').textContent=score.toLocaleString();$('dm-clear-next').textContent=stage===5?'VIEW RESULTS':'NEXT STAGE';}
+function nextStage(){if(stage<5){stage++;startStage();}else{saveBest();mode='win';setScreen('result');$('dm-result-title').textContent='THE SKY IS YOURS';$('dm-result-copy').textContent='Campaign cleared! Final score: '+score.toLocaleString();$('dm-next').textContent='PLAY AGAIN';}}
 function update(){frame++;stageClock++;if(stageNotice>0)stageNotice--;if(shake>0)shake*=.85;if(bombFlash>0)bombFlash--;for(const st of stars){st.y+=st.v;if(st.y>H){st.y=0;st.x=Math.random()*W;}}
 if(mode!=='play'||paused)return;
 const focus=keys.ShiftLeft||keys.ShiftRight||keys.shift,spd=pilots[pilot].speed*(focus?.48:1),dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0),len=Math.hypot(dx,dy)||1;
@@ -80,7 +81,7 @@ ctx.restore();}
 function loop(ts){if(mode!=='play')return;update();draw();raf=requestAnimationFrame(loop);}
 function togglePause(){if(mode!=='play')return;paused=!paused;$('dm-pause').hidden=!paused;if(paused){cancelAnimationFrame(raf);}else{loop();}}
 function enterGame(){if(mode==='title'){startRun();}else if(mode==='play'&&paused)togglePause();}
-function keydown(e){if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.code]=true;keys[e.key.toLowerCase()]=true;if(e.code==='Enter'&&mode==='title')enterGame();if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='KeyX'&&mode==='play')bomb();}
+function keydown(e){if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.code]=true;keys[e.key.toLowerCase()]=true;if(e.code==='Enter'&&mode==='title')enterGame();if(e.code==='Escape'||e.code==='KeyP')togglePause();}
 function keyup(e){keys[e.code]=false;keys[e.key.toLowerCase()]=false;}
 window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
 root.querySelectorAll('[data-pilot]').forEach(b=>b.addEventListener('click',()=>selectPilot(Number(b.dataset.pilot))));
