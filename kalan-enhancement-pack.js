@@ -8,6 +8,7 @@ const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(k
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { toast('Browser storage is unavailable.'); return false; } };
 const toast = message => { const node = $('toast'); if (node) { node.textContent = message; node.classList.add('show'); setTimeout(() => node.classList.remove('show'), 2600); } };
 let userId = null;
+let lastUnreadRefresh = 0;
 const userKey = name => 'kalan-upgrade-' + (userId || 'guest') + '-' + name;
 const style = document.createElement('style');
 style.id = 'kalan-upgrade-suite-styles';
@@ -40,7 +41,7 @@ function collections() {
  let select=$('kux-collection-filter');
  if(!select){select=document.createElement('select');select.id='kux-collection-filter';select.setAttribute('aria-label','Filter by collection');tools.appendChild(select);select.addEventListener('change',filterCollections);}
  const current=select.value,names=[...new Set([...grid.querySelectorAll('.km-collection-tag')].map(n=>n.textContent.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- select.innerHTML='<option value="">All collections</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');select.value=names.includes(current)?current:'';filterCollections();
+ const html='<option value="">All collections</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(select.innerHTML!==html)select.innerHTML=html;select.value=names.includes(current)?current:'';filterCollections();
 }
 function filterCollections(){const selected=$('kux-collection-filter')?.value||'';document.querySelectorAll('#media-grid .km-card').forEach(card=>{const tag=card.querySelector('.km-collection-tag')?.textContent.trim()||'';card.hidden=!!selected&&tag!==selected;});}
 
@@ -68,7 +69,7 @@ function decorateFriends(){
 function filterFriends(){
  const root=$('friends-list');if(!root)return;const q=($('kux-friends-search')?.value||'').trim().toLowerCase(),favorites=favoriteIds();
  const cards=[...root.querySelectorAll('.friend-card')];cards.forEach(card=>card.hidden=!!q&&!card.textContent.toLowerCase().includes(q));
- if($('kux-friends-sort')?.value==='favorite')cards.sort((a,b)=>Number(favorites.includes(b.querySelector('[data-message-user]')?.dataset.messageUser))-Number(favorites.includes(a.querySelector('[data-message-user]')?.dataset.messageUser))).forEach(card=>root.appendChild(card));
+ cards.forEach(card=>{const id=card.querySelector('[data-message-user]')?.dataset.messageUser;card.style.order=$('kux-friends-sort')?.value==='favorite'&&favorites.includes(id)?'-1':'0';});
 }
 
 /* Search and pin chats; unread counts use the existing direct/group message tables. */
@@ -86,7 +87,7 @@ function decorateConversations(){
   if(!Object.prototype.hasOwnProperty.call(seen,kind+':'+id))seen[kind+':'+id]=new Date().toISOString();
   if(!card.querySelector('[data-kux-pin]')){const b=document.createElement('button');b.type='button';b.className='kux-small-action kux-pin';b.dataset.kuxPin=kind+':'+id;b.textContent=pinnedIds().includes(kind+':'+id)?'★':'☆';b.title='Pin conversation';card.appendChild(b);}
  });
- write(userKey('message-seen'),seen);filterConversations();updateUnread();
+ write(userKey('message-seen'),seen);filterConversations();if(Date.now()-lastUnreadRefresh>15000){lastUnreadRefresh=Date.now();updateUnread();}
 }
 async function updateUnread(){
  if(!userId)return;const root=$('real-conversations');if(!root)return;
@@ -94,13 +95,13 @@ async function updateUnread(){
  const jobs=[direct.length?db.from('messages').select('conversation_id,sender_id,created_at').in('conversation_id',direct).neq('sender_id',userId).order('created_at',{ascending:false}).limit(300):Promise.resolve({data:[]}),groups.length?db.from('group_messages').select('conversation_id,sender_id,created_at').in('conversation_id',groups).neq('sender_id',userId).order('created_at',{ascending:false}).limit(300):Promise.resolve({data:[]})];
  const [d,g]=await Promise.all(jobs),seen=seenMessages(),unread={};
  [...(d.data||[]).map(x=>({...x,kind:'direct'})),...(g.data||[]).map(x=>({...x,kind:'group'}))].forEach(m=>{const key=m.kind+':'+m.conversation_id;if(new Date(m.created_at)>new Date(seen[key]||0))unread[key]=(unread[key]||0)+1;});
- root.querySelectorAll('.conversation').forEach(card=>{const key=card.dataset.openGroup?'group:'+card.dataset.openGroup:'direct:'+card.dataset.openChat',old=card.querySelector('[data-kux-unread]');if(old)old.remove();if(unread[key]){const b=document.createElement('span');b.className='kux-badge';b.dataset.kuxUnread='true';b.textContent=unread[key]>99?'99+':String(unread[key]);card.appendChild(b);}});
+ root.querySelectorAll('.conversation').forEach(card=>{const key=card.dataset.openGroup?'group:'+card.dataset.openGroup:'direct:'+card.dataset.openChat,old=card.querySelector('[data-kux-unread]'),count=unread[key]||0;if(!count){if(old)old.remove();return;}const label=count>99?'99+':String(count);if(old){if(old.textContent!==label)old.textContent=label;}else{const b=document.createElement('span');b.className='kux-badge';b.dataset.kuxUnread='true';b.textContent=label;card.appendChild(b);}});
  filterConversations();
 }
 function filterConversations(){
  const root=$('real-conversations');if(!root)return;const q=($('kux-message-search')?.value||'').trim().toLowerCase(),mode=$('kux-message-filter')?.value||'all',pins=pinnedIds(),cards=[...root.querySelectorAll('.conversation')];
  cards.forEach(card=>{const key=card.dataset.openGroup?'group:'+card.dataset.openGroup:'direct:'+card.dataset.openChat;card.hidden=(!!q&&!card.textContent.toLowerCase().includes(q))||(mode==='pinned'&&!pins.includes(key))||(mode==='unread'&&!card.querySelector('[data-kux-unread]'));});
- cards.sort((a,b)=>{const ka=a.dataset.openGroup?'group:'+a.dataset.openGroup:'direct:'+a.dataset.openChat,kb=b.dataset.openGroup?'group:'+b.dataset.openGroup:'direct:'+b.dataset.openChat;return Number(pins.includes(kb))-Number(pins.includes(ka));}).forEach(card=>root.appendChild(card));
+ cards.forEach(card=>{const key=card.dataset.openGroup?'group:'+card.dataset.openGroup:'direct:'+card.dataset.openChat;card.style.order=pins.includes(key)?'-1':'0';});
 }
 
 /* Shared emoji reactions for direct and group messages. */
@@ -134,7 +135,7 @@ function decorateNights(){
 }
 function filterNights(){
  const root=$('game-night-list');if(!root)return;const q=($('kux-night-search')?.value||'').trim().toLowerCase(),cards=[...root.querySelectorAll('.kalan-event')];cards.forEach(card=>card.hidden=!!q&&!card.textContent.toLowerCase().includes(q));
- if($('kux-night-sort')?.value==='name')cards.sort((a,b)=>(a.querySelector('h3')?.textContent||'').localeCompare(b.querySelector('h3')?.textContent||'')).forEach(card=>root.appendChild(card));
+ cards.forEach(card=>{card.style.order=$('kux-night-sort')?.value==='name'?(card.querySelector('h3')?.textContent||'').toLowerCase():'0';});
 }
 
 /* Named custom themes. Existing built-in presets remain available. */
@@ -168,7 +169,7 @@ async function adminDiagnostics(){
  if(note)note.textContent=media.error?'Storage totals are unavailable with current database permissions.':'Recorded media size: '+(bytes/1048576).toFixed(1)+' MB. Counts reflect rows visible to the admin session.';
 }
 function mountAll(){discover();mediaPlayer();collections();friends();messages();gameNights();themes();adminDiagnostics();}
-const observer=new MutationObserver(()=>{mediaPlayer();collections();decorateFriends();decorateConversations();decorateNights();});
+const observer=new MutationObserver(()=>{mediaPlayer();collections();decorateFriends();decorateConversations();decorateNights();filterDiscover();decorateReactions();adminDiagnostics();});
 observer.observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('click',async event=>{
   const react=event.target.closest('[data-kux-react]');
