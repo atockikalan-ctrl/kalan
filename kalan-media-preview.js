@@ -6,7 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='kalan-media-playlists-v1';
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(_){return {}}};
 const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(_){alert('Browser storage is unavailable.')}};
-let me=null, rows=[], currentQueue=[], queueIndex=-1;
+let me=null, rows=[], currentQueue=[], queueIndex=-1, queueLaunch=false;
 function toast(s){const t=$('toast');if(t){t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}}
 function ensurePanels(){
  const tabs=document.querySelector('.km-tabs');if(!tabs)return;
@@ -38,8 +38,9 @@ function decoratePlayer(){
  if(!player.dataset.kmQueueBound){player.dataset.kmQueueBound='true';player.addEventListener('ended',()=>{if(currentQueue.length&&queueIndex<currentQueue.length-1){queueIndex++;playCurrent();}});}
 }
 function playQueue(name){const list=read()[name]||[];if(!list.length){toast('This playlist is empty.');return;}currentQueue=list;queueIndex=0;playCurrent();}
-function playCurrent(){const item=currentQueue[queueIndex];if(!item)return;const card=document.querySelector('#media-grid [data-media-play="'+CSS.escape(item.id)+'"]');if(card){card.click();toast('Playing '+(queueIndex+1)+' of '+currentQueue.length);}else toast('Open the matching media tab to play this playlist item.');}
+function playCurrent(){const item=currentQueue[queueIndex];if(!item)return;const card=document.querySelector('#media-grid [data-media-play="'+CSS.escape(item.id)+'"]');if(card){queueLaunch=true;card.click();queueLaunch=false;toast('Playing '+(queueIndex+1)+' of '+currentQueue.length);}else toast('Open the matching media tab to play this playlist item.');}
 document.addEventListener('click',e=>{
+ const manualPlay=e.target.closest('[data-media-play]');if(manualPlay&&!queueLaunch){currentQueue=[];queueIndex=-1;}
  const add=e.target.closest('[data-km-add]');if(add){const title=prompt('Add to which playlist?',Object.keys(read())[0]||'');if(title===null||!title.trim())return;const lists=read(),name=title.trim().slice(0,40);lists[name]=lists[name]||[];if(!lists[name].some(x=>x.id===add.dataset.kmAdd)){const row=rows.find(x=>x.id===add.dataset.kmAdd)||{id:add.dataset.kmAdd};lists[name].push(row);save(lists);}renderPlaylists();toast('Added to '+name);return;}
  const create=e.target.closest('#km-new-playlist');if(create){const name=prompt('Name your playlist');if(!name||!name.trim())return;const lists=read();lists[name.trim().slice(0,40)]=lists[name.trim().slice(0,40)]||[];save(lists);renderPlaylists();return;}
  const play=e.target.closest('[data-km-playlist-play]');if(play){playQueue(play.dataset.kmPlaylistPlay);return;}
