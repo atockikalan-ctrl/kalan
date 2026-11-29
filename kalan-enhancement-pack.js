@@ -19,13 +19,17 @@ function toolbar(parent, id, html) { if (!parent || $(id)) return null; const no
 
 /* Media player: existing upload, playlists and resume behavior stay intact. */
 function mediaPlayer() {
- const root=$('media-player'), player=$('km-active-player');
+ const root=$('media-player'), player=$('km-active-player'), speed=$('km-speed');
+ if(player&&speed&&!speed.dataset.kuxPersistBound){
+  const speedKey=userKey('video-speed'),saved=Number(read(speedKey,1));
+  if(Number.isFinite(saved)){speed.value=String(saved);player.playbackRate=saved;}
+  speed.dataset.kuxPersistBound='true';
+  speed.addEventListener('change',()=>{const rate=Number(speed.value);if(Number.isFinite(rate)){player.playbackRate=rate;write(speedKey,rate);}});
+ }
  if(!root||root.hidden||!player||player.tagName!=='VIDEO'||$('kux-media-controls'))return;
  const bar=document.createElement('div');bar.id='kux-media-controls';bar.className='kux-media-controls';
- bar.innerHTML='<label>Speed <select id="kux-video-speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button type="button" class="kux-small-action" id="kux-pip">▣ Picture-in-picture</button><label>Subtitles <input id="kux-subtitle-file" type="file" accept=".vtt,text/vtt"></label><button type="button" class="kux-small-action" id="kux-subtitle-off">Subtitles off</button>';
+ bar.innerHTML='<button type="button" class="kux-small-action" id="kux-pip">▣ Picture-in-picture</button><label>Subtitles <input id="kux-subtitle-file" type="file" accept=".vtt,text/vtt"></label><button type="button" class="kux-small-action" id="kux-subtitle-off">Subtitles off</button>';
  root.appendChild(bar);
- const speed=$('kux-video-speed'), speedKey=userKey('video-speed');speed.value=String(read(speedKey,1));player.playbackRate=Number(speed.value);
- speed.addEventListener('change',()=>{player.playbackRate=Number(speed.value);write(speedKey,Number(speed.value));});
  $('kux-pip').addEventListener('click',async()=>{try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else if(document.pictureInPictureEnabled&&player.requestPictureInPicture)await player.requestPictureInPicture();else toast('Picture-in-picture is not supported by this browser.');}catch(_){toast('Picture-in-picture could not start for this video.');}});
  $('kux-subtitle-file').addEventListener('change',event=>{
   const file=event.target.files?.[0];if(!file)return;
