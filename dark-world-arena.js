@@ -31,7 +31,7 @@ const setBoss = (id) => {
 };
 function stopGame(){running=false;cancelAnimationFrame(raf);$('dwa-arena').hidden=true;$('dwa-select').hidden=false;setStatus('CHOOSE YOUR OPPONENT');}
 function startGame(){
-  cancelAnimationFrame(raf); running=true;frame=0;bullets=[];hp=3;bossHp=selected.hp;invuln=0;lastAct=-99;player={x:W/2,y:H-65};
+  cancelAnimationFrame(raf); running=true;frame=0;$('dwa-fight-name').textContent=selected.name;bullets=[];hp=3;bossHp=selected.hp;invuln=0;lastAct=-99;player={x:W/2,y:H-65};
   $('dwa-select').hidden=true;$('dwa-arena').hidden=false;
   $('dwa-player-hp').textContent='♥ ♥ ♥';$('dwa-boss-hp').textContent=bossHp;
   $('dwa-boss-fill').style.width='100%';$('dwa-result').hidden=true;
