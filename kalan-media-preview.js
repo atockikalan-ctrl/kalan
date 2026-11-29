@@ -25,6 +25,7 @@ async function loadCreator(){
  root.innerHTML=[['Uploads',a.length],['Storage used',fmt(bytes)],['Public',a.filter(x=>x.visibility==='public').length],['Private / shared',a.filter(x=>x.visibility!=='public').length]].map(x=>'<div class="km-stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');
 }
 function decorateCards(){
+ rows=[...document.querySelectorAll('#media-grid [data-media-play]')].map(b=>({id:b.dataset.mediaPlay,title:b.closest('.km-card')?.querySelector('h3')?.textContent||'Saved media'}));
  document.querySelectorAll('#media-grid [data-media-play]').forEach(b=>{
   const card=b.closest('.km-card');if(!card||card.querySelector('[data-km-add]'))return;
   const add=document.createElement('button');add.className='km-queue-add';add.dataset.kmAdd=b.dataset.mediaPlay;add.textContent='＋ Add to playlist';b.after(add);
@@ -35,6 +36,8 @@ function decoratePlayer(){
  const bar=document.createElement('div');bar.id='km-player-options';bar.className='km-player-options';
  bar.innerHTML='<label>Playback speed <select id="km-speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button type="button" data-km-queue-prev>⏮ Previous</button><button type="button" data-km-queue-next>Next ⏭</button><span class="muted">Playback controls</span>';
  player.after(bar);$('km-speed').addEventListener('change',e=>{player.playbackRate=Number(e.target.value)});
+ bar.querySelector('[data-km-queue-prev]').disabled=queueIndex<=0;
+ bar.querySelector('[data-km-queue-next]').disabled=!currentQueue.length||queueIndex>=currentQueue.length-1;
  if(!player.dataset.kmQueueBound){player.dataset.kmQueueBound='true';player.addEventListener('ended',()=>{if(currentQueue.length&&queueIndex<currentQueue.length-1){queueIndex++;playCurrent();}});}
 }
 function playQueue(name){const list=read()[name]||[];if(!list.length){toast('This playlist is empty.');return;}currentQueue=list;queueIndex=0;playCurrent();}
