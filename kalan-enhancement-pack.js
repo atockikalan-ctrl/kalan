@@ -197,3 +197,152 @@ document.addEventListener('click',event=>{
 db.auth.onAuthStateChange(()=>setTimeout(identity,0));
 identity();
 })();
+
+
+/* KALANGAMER five-area polish: profile preview/showcase, library tools,
+   media playback shortcuts, active-chat search, and accessible site-wide polish. */
+(() => {
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const safeRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback));}catch(_){return fallback;}};
+ const note=message=>{const t=$('toast');if(t){t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}};
+ const style=document.createElement('style');style.id='kalan-five-area-polish-styles';
+ style.textContent=[
+ '.kalan-polish-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}',
+ '.kalan-polish-toolbar input,.kalan-polish-toolbar select{min-width:0;max-width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font:inherit;font-size:11px}',
+ '.kalan-polish-toolbar input[type=search]{flex:1;min-width:170px}',
+ '.kalan-polish-action{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel2);color:var(--text);font-size:10px;font-weight:700}',
+ '.kalan-profile-preview{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}',
+ '.kalan-profile-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}',
+ '.kalan-profile-preview-head b{font-size:11px}',
+ '.kalan-profile-preview-banner{height:76px;border-radius:9px;background:linear-gradient(120deg,var(--purple),var(--panel));background-position:center;background-size:cover;overflow:hidden;position:relative}',
+ '.kalan-profile-preview-banner img,.kalan-profile-preview-banner video{width:100%;height:100%;object-fit:cover}',
+ '.kalan-profile-preview-person{display:flex;align-items:center;gap:10px;margin-top:-22px;padding:0 10px;position:relative}',
+ '.kalan-profile-preview-avatar{width:48px;height:48px;border:3px solid var(--panel);border-radius:15px;background:var(--purple);color:white;display:grid;place-items:center;overflow:hidden;font-weight:800}',
+ '.kalan-profile-preview-avatar img,.kalan-profile-preview-avatar video{width:100%;height:100%;object-fit:cover}',
+ '.kalan-profile-preview-copy{padding-top:22px;min-width:0}.kalan-profile-preview-copy b{display:block;font-size:12px;overflow-wrap:anywhere}',
+ '.kalan-profile-preview-copy small{display:block;color:var(--muted);font-size:10px;margin-top:3px;overflow-wrap:anywhere}',
+ '.kalan-showcase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}',
+ '.kalan-showcase-game{min-width:0;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:12px;color:var(--text);cursor:pointer}',
+ '.kalan-showcase-game b{display:block;font-size:11px;overflow-wrap:anywhere}.kalan-showcase-game small{display:block;color:var(--muted);font-size:9px;margin-top:5px}',
+ '.kalan-showcase-empty{color:var(--muted);font-size:11px;padding:8px 0}',
+ '.kalan-media-skipbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}',
+ '.kalan-media-skipbar small{color:var(--muted);font-size:10px;margin-left:auto}',
+ '.kalan-chat-search{display:flex;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--panel)}',
+ '.kalan-chat-search input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font:inherit;font-size:11px}',
+ '.kalan-chat-search button{border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);padding:7px 9px;font-size:10px}',
+ '.kalan-chat-search[hidden]{display:none}',
+ '.kalan-showcase-game:hover,.kalan-polish-action:hover{border-color:var(--purple);filter:brightness(1.03)}',
+ ':where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--purple);outline-offset:2px}',
+ '@media(max-width:650px){.kalan-polish-toolbar{align-items:stretch}.kalan-polish-toolbar input,.kalan-polish-toolbar select{width:100%;max-width:none}.kalan-media-skipbar small{width:100%;margin-left:0}.kalan-chat-search{padding:8px}}',
+ '@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}'
+ ].join('');
+ document.head.appendChild(style);
+
+ /* 1. Profile preview and saved-game showcase. */
+ let previewUrls=[];
+ function releasePreviewUrls(){previewUrls.forEach(url=>URL.revokeObjectURL(url));previewUrls=[];}
+ function mediaPreview(container,file,fallback){
+  container.innerHTML='';let src=fallback||'';
+  if(file){src=URL.createObjectURL(file);previewUrls.push(src);}
+  if(!src)return;
+  const video=(file&&file.type==='video/mp4')||/\.mp4(?:\?|$)/i.test(src);
+  const node=document.createElement(video?'video':'img');node.src=src;node.alt=video?'Video preview':'Image preview';
+  if(video){node.muted=true;node.autoplay=true;node.loop=true;node.playsInline=true;}
+  container.appendChild(node);
+ }
+ function profilePreview(){
+  const form=$('profile-form'),modal=$('profile-modal');if(!form||!modal)return;
+  let panel=$('kalan-profile-live-preview');
+  if(!panel){
+   panel=document.createElement('section');panel.id='kalan-profile-live-preview';panel.className='kalan-profile-preview';
+   panel.innerHTML='<div class="kalan-profile-preview-head"><b>Live profile preview</b><small class="muted">Only saved when you submit the form</small></div><div class="kalan-profile-preview-banner" id="kalan-preview-banner"></div><div class="kalan-profile-preview-person"><div class="kalan-profile-preview-avatar" id="kalan-preview-avatar">K</div><div class="kalan-profile-preview-copy"><b id="kalan-preview-name">Player</b><small id="kalan-preview-status"></small></div></div><p class="muted" id="kalan-preview-bio" style="margin:10px 4px 0"></p>';
+   const submit=form.querySelector('button[type="submit"],button:not([type])');if(submit)form.insertBefore(panel,submit);else form.appendChild(panel);
+  }
+  const avatar=$('kalan-preview-avatar'),banner=$('kalan-preview-banner');
+  const currentAvatar=$('profile-avatar')?.querySelector('img,video')?.src||'';
+  const currentBanner=$('profile-banner')?.querySelector('img,video')?.src||'';
+  const update=()=>{
+   $('kalan-preview-name').textContent=$('edit-name')?.value.trim()||'Player';
+   $('kalan-preview-status').textContent=$('edit-status')?.value.trim()||'';
+   $('kalan-preview-bio').textContent=$('edit-bio')?.value.trim()||'No bio yet.';
+   if(!$('edit-avatar-file')?.files?.[0]&&!avatar.dataset.hasCurrent)avatar.textContent=$('kalan-preview-name').textContent.slice(0,1).toUpperCase();
+   if(!$('edit-banner-file')?.files?.[0]&&!banner.dataset.hasCurrent)banner.style.backgroundImage='linear-gradient(120deg,var(--purple),var(--panel))';
+  };
+  ['edit-name','edit-status','edit-bio'].forEach(id=>{const input=$(id);if(input&&!input.dataset.previewBound){input.dataset.previewBound='true';input.addEventListener('input',update);}});
+  const avatarFile=$('edit-avatar-file'),bannerFile=$('edit-banner-file');
+  if(avatarFile&&!avatarFile.dataset.previewBound){avatarFile.dataset.previewBound='true';avatarFile.addEventListener('change',()=>{mediaPreview(avatar,avatarFile.files?.[0],currentAvatar);avatar.dataset.hasCurrent='true';});}
+  if(bannerFile&&!bannerFile.dataset.previewBound){bannerFile.dataset.previewBound='true';bannerFile.addEventListener('change',()=>{mediaPreview(banner,bannerFile.files?.[0],currentBanner);banner.dataset.hasCurrent='true';});}
+  mediaPreview(avatar,avatarFile?.files?.[0],currentAvatar);mediaPreview(banner,bannerFile?.files?.[0],currentBanner);
+  avatar.dataset.hasCurrent=currentAvatar?'true':'';banner.dataset.hasCurrent=currentBanner?'true':'';
+  update();
+ }
+ function renderShowcase(){
+  const page=$('page-profile');if(!page)return;let panel=$('kalan-player-showcase');
+  if(!panel){panel=document.createElement('section');panel.id='kalan-player-showcase';panel.className='panel';panel.style.marginTop='16px';panel.innerHTML='<div class="panel-head"><div><div class="eyebrow">YOUR PICKS</div><h3>Game showcase</h3></div><span class="muted">Saved games on your player card</span></div><div class="kalan-showcase-grid" id="kalan-showcase-grid"></div>';const progression=page.querySelector('.kalan-progression');if(progression)page.insertBefore(panel,progression);else page.appendChild(panel);}
+  const root=$('kalan-showcase-grid');if(!root)return;const saved=safeRead('kalanSaved',[]);let catalog=[];
+  try{if(typeof games!=='undefined'&&Array.isArray(games))catalog=games;}catch(_){}
+  const items=saved.slice(0,6).map(id=>catalog.find(g=>g[0]===id)).filter(Boolean);root.innerHTML='';
+  if(!items.length){const empty=document.createElement('div');empty.className='kalan-showcase-empty';empty.textContent='Save games from Discover and your favorites will appear here.';root.appendChild(empty);return;}
+  items.forEach(game=>{const button=document.createElement('button');button.type='button';button.className='kalan-showcase-game';button.dataset.view=game[0];const name=document.createElement('b');name.textContent=game[1]||'Saved game';const category=document.createElement('small');category.textContent=game[2]||'Game';button.append(name,category);root.appendChild(button);});
+ }
+
+ /* 2. Search, category filters and sorting for My Library. */
+ function libraryTools(){
+  const grid=$('library-grid');if(!grid)return;let bar=$('kalan-library-tools');
+  if(!bar){bar=document.createElement('div');bar.id='kalan-library-tools';bar.className='kalan-polish-toolbar';bar.innerHTML='<input id="kalan-library-search" type="search" placeholder="Search your games…" aria-label="Search your library"><select id="kalan-library-category" aria-label="Filter by category"><option value="">All categories</option></select><select id="kalan-library-sort" aria-label="Sort your library"><option value="saved">Saved order</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="category">Category</option></select>';grid.parentNode.insertBefore(bar,grid);$('kalan-library-search').addEventListener('input',filterLibrary);$('kalan-library-category').addEventListener('change',filterLibrary);$('kalan-library-sort').addEventListener('change',filterLibrary);}
+  const category=$('kalan-library-category'),old=category.value;let catalog=[];try{if(typeof games!=='undefined'&&Array.isArray(games))catalog=games;}catch(_){}
+  const ids=[...grid.querySelectorAll('[data-view]')].map(x=>x.dataset.view),categories=[...new Set(ids.map(id=>catalog.find(g=>g[0]===id)?.[2]||'Other'))].sort((a,b)=>a.localeCompare(b));
+  const html='<option value="">All categories</option>'+categories.map(x=>'<option value="'+x.replace(/[&<>"]/g,'')+'">'+x.replace(/[&<>"]/g,'')+'</option>').join('');
+  if(category.innerHTML!==html)category.innerHTML=html;category.value=categories.includes(old)?old:'';filterLibrary();
+ }
+ function filterLibrary(){
+  const grid=$('library-grid');if(!grid)return;const q=($('kalan-library-search')?.value||'').trim().toLowerCase(),category=$('kalan-library-category')?.value||'',sort=$('kalan-library-sort')?.value||'saved';let catalog=[];
+  try{if(typeof games!=='undefined'&&Array.isArray(games))catalog=games;}catch(_){}
+  const cards=[...grid.children].filter(card=>card.querySelector('[data-view]'));
+  const info=card=>{const id=card.querySelector('[data-view]')?.dataset.view,game=catalog.find(g=>g[0]===id);return{id,name:card.textContent.trim(),category:game?.[2]||'Other'};};
+  cards.forEach(card=>{const x=info(card);card.hidden=(!!q&&!x.name.toLowerCase().includes(q))||(!!category&&x.category!==category);});
+  const ordered=[...cards].sort((a,b)=>{const x=info(a),y=info(b);return sort==='az'?x.name.localeCompare(y.name):sort==='za'?y.name.localeCompare(x.name):sort==='category'?x.category.localeCompare(y.category)||x.name.localeCompare(y.name):0;});
+  if(ordered.some((card,i)=>card!==cards[i]))ordered.forEach(card=>grid.appendChild(card));
+ }
+
+ /* 3. Media Station: quick seek and loop controls. Existing playlists,
+       resume, PiP, subtitles and playback speed remain unchanged. */
+ function decorateMediaPlayer(){
+  const root=$('media-player'),player=$('km-active-player');if(!root||root.hidden||!player||$('kalan-media-skipbar'))return;
+  const bar=document.createElement('div');bar.id='kalan-media-skipbar';bar.className='kalan-media-skipbar';bar.innerHTML='<button type="button" class="kalan-polish-action" data-kalan-seek="-10">↶ 10 sec</button><button type="button" class="kalan-polish-action" data-kalan-seek="10">10 sec ↷</button><button type="button" class="kalan-polish-action" id="kalan-media-loop">Loop off</button><small>Shortcuts: J / L to seek · K to play or pause</small>';root.appendChild(bar);
+  bar.querySelectorAll('[data-kalan-seek]').forEach(button=>button.addEventListener('click',()=>{const delta=Number(button.dataset.kalanSeek);player.currentTime=Math.max(0,Math.min(Number.isFinite(player.duration)?player.duration:Infinity,player.currentTime+delta));}));
+  $('kalan-media-loop').addEventListener('click',()=>{player.loop=!player.loop;$('kalan-media-loop').textContent=player.loop?'Loop on':'Loop off';});
+ }
+ document.addEventListener('keydown',event=>{
+  const player=$('km-active-player');if(!player||$('media-player')?.hidden)return;
+  if(event.altKey||event.ctrlKey||event.metaKey||event.target?.matches('input,textarea,select,[contenteditable="true"]'))return;
+  const key=event.key.toLowerCase();
+  if(key==='j'||key==='l'){event.preventDefault();const delta=key==='j'?-10:10;player.currentTime=Math.max(0,Math.min(Number.isFinite(player.duration)?player.duration:Infinity,player.currentTime+delta));}
+  if(key==='k'){event.preventDefault();if(player.paused)player.play().catch(()=>{});else player.pause();}
+ });
+
+ /* 4. Search within the active direct or group conversation. */
+ function filterActiveMessages(){const input=$('kalan-chat-message-search'),root=$('real-chat-messages');if(!input||!root)return;const q=input.value.trim().toLowerCase();root.querySelectorAll('.bubble').forEach(b=>{b.hidden=!!q&&!b.textContent.toLowerCase().includes(q);});}
+ function decorateActiveChat(){
+  const main=$('real-chat-main'),root=$('real-chat-messages');if(!main||!root)return;let bar=$('kalan-chat-searchbar');
+  if(!bar){bar=document.createElement('div');bar.id='kalan-chat-searchbar';bar.className='kalan-chat-search';bar.innerHTML='<input id="kalan-chat-message-search" type="search" placeholder="Search messages in this chat…" aria-label="Search messages in this chat"><button type="button" id="kalan-chat-search-clear">Clear</button><button type="button" id="kalan-chat-latest">Latest ↓</button>';main.insertBefore(bar,root);$('kalan-chat-message-search').addEventListener('input',filterActiveMessages);$('kalan-chat-search-clear').addEventListener('click',()=>{$('kalan-chat-message-search').value='';filterActiveMessages();});$('kalan-chat-latest').addEventListener('click',()=>{root.scrollTop=root.scrollHeight;});}
+  bar.hidden=false;filterActiveMessages();
+ }
+ function resetChatSearch(){const input=$('kalan-chat-message-search');if(input)input.value='';const bar=$('kalan-chat-searchbar');if(bar)bar.hidden=true;}
+
+ /* 5. Consistent focus, mobile controls and reduced-motion behavior. */
+ function mount(){profilePreview();renderShowcase();libraryTools();decorateMediaPlayer();decorateActiveChat();}
+ const pageObserver=new MutationObserver(()=>{profilePreview();renderShowcase();libraryTools();decorateMediaPlayer();decorateActiveChat();});
+ pageObserver.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('click',event=>{
+  if(event.target.closest('[data-save]'))setTimeout(()=>{renderShowcase();libraryTools();},80);
+  if(event.target.closest('[data-page="profile"]'))setTimeout(()=>{profilePreview();renderShowcase();},80);
+  if(event.target.closest('[data-page="messages"]'))setTimeout(()=>{resetChatSearch();decorateActiveChat();},100);
+  if(event.target.closest('[data-view]'))setTimeout(renderShowcase,80);
+ });
+ const profileModal=$('profile-modal');
+ if(profileModal){const modalObserver=new MutationObserver(()=>{if(profileModal.classList.contains('open'))profilePreview();else releasePreviewUrls();});modalObserver.observe(profileModal,{attributes:true,attributeFilter:['class']});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
+
