@@ -195,7 +195,7 @@ document.addEventListener('click',async event=>{
 });
 document.addEventListener('click',event=>{
  const card=event.target.closest('.conversation');
- if(card&&!event.target.closest('[data-kux-pin]')){const key=card.dataset.openGroup?'group:'+card.dataset.openGroup:'direct:'+card.dataset.openChat',seen=seenMessages();seen[key]=new Date().toISOString();write(userKey('message-seen'),seen);setTimeout(updateUnread,500);}
+ if(card&&!event.target.closest('[data-kux-pin]')){const key=card.dataset.openGroup?'group:'+card.dataset.openGroup:'direct:'+card.dataset.openChat,seen=seenMessages();seen[key]=new Date().toISOString();write(userKey('message-seen'),seen);setTimeout(updateUnread,500);}
 });
 db.auth.onAuthStateChange(()=>setTimeout(identity,0));
 identity();
