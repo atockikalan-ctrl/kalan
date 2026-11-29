@@ -135,7 +135,7 @@ function decorateNights(){
 }
 function filterNights(){
  const root=$('game-night-list');if(!root)return;const q=($('kux-night-search')?.value||'').trim().toLowerCase(),cards=[...root.querySelectorAll('.kalan-event')];cards.forEach(card=>card.hidden=!!q&&!card.textContent.toLowerCase().includes(q));
- cards.forEach(card=>{card.style.order=$('kux-night-sort')?.value==='name'?(card.querySelector('h3')?.textContent||'').toLowerCase():'0';});
+ if($('kux-night-sort')?.value==='name')cards.sort((a,b)=>(a.querySelector('h3')?.textContent||'').localeCompare(b.querySelector('h3')?.textContent||''));cards.forEach((card,index)=>card.style.order=String(index));
 }
 
 /* Named custom themes. Existing built-in presets remain available. */
