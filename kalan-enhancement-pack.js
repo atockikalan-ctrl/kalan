@@ -333,8 +333,10 @@ identity();
 
  /* 5. Consistent focus, mobile controls and reduced-motion behavior. */
  function mount(){profilePreview();renderShowcase();libraryTools();decorateMediaPlayer();decorateActiveChat();}
- const pageObserver=new MutationObserver(()=>{profilePreview();renderShowcase();libraryTools();decorateMediaPlayer();decorateActiveChat();});
- pageObserver.observe(document.documentElement,{childList:true,subtree:true});
+ const libraryRoot=$('library-grid'),mediaRoot=$('media-player'),chatMain=$('real-chat-main');
+ if(libraryRoot){const observer=new MutationObserver(()=>libraryTools());observer.observe(libraryRoot,{childList:true});}
+ if(mediaRoot){const observer=new MutationObserver(()=>decorateMediaPlayer());observer.observe(mediaRoot,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});}
+ if(chatMain){const observer=new MutationObserver(()=>decorateActiveChat());observer.observe(chatMain,{childList:true,subtree:true});}
  document.addEventListener('click',event=>{
   if(event.target.closest('[data-save]'))setTimeout(()=>{renderShowcase();libraryTools();},80);
   if(event.target.closest('[data-page="profile"]'))setTimeout(()=>{profilePreview();renderShowcase();},80);
