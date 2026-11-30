@@ -1491,7 +1491,7 @@ $('profile-modal').classList.remove('open');toast('Profile updated!');await refr
  }
  async function refreshAll(){
   if(!activeAdmin)return;
-  const jobs=[loadSecurity(),loadAnalytics(),loadReports(),loadSiteSettings(),loadDiagnostics()];
+  const jobs=[loadSecurity(),loadAnalytics(),loadReports(),loadSiteSettings(),loadDiagnostics(),loadRoles(),loadWarnings(),loadTimeouts(),loadAdvanced(),loadAudit(),loadBackups()];
   const results=await Promise.allSettled(jobs);loadPins();
   const failed=results.filter(x=>x.status==='rejected');if(failed.length)console.warn('Some admin panels did not load',failed);
  }
