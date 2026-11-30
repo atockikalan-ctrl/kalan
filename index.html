@@ -1449,8 +1449,8 @@ $('profile-modal').classList.remove('open');toast('Profile updated!');await refr
   try{await invoke('update_report',{report_id:id,status,source});toast('Moderation case updated.');await loadReports();}catch(err){toast('Could not update case: '+err.message);}
  }
  async function applyPublicSettings(){
-  const {data,error}=await db.from('admin_site_settings').select('maintenance_mode,announcement,registration_enabled').eq('id',true).maybeSingle();
-  if(error||!data)return;
+  let d;try{d=await invoke('public_site_settings');}catch(error){console.warn('Site controls could not be loaded',error);return;}
+  const data=d.settings;if(!data)return;
   let banner=$('kalan-announcement-banner');if(!banner){banner=document.createElement('div');banner.id='kalan-announcement-banner';banner.className='kalan-announcement';document.body.prepend(banner);}
   banner.textContent=data.announcement||'';banner.hidden=!data.announcement;
   let screen=$('kalan-maintenance-screen');if(!screen){screen=document.createElement('div');screen.id='kalan-maintenance-screen';screen.innerHTML='<div><div style="font-size:42px;margin-bottom:12px">⚙</div><h1>We’ll be right back.</h1><p>KALANGAMER is temporarily undergoing maintenance. Please check back soon.</p></div>';document.body.append(screen);}
