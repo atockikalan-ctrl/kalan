@@ -322,6 +322,20 @@ body{background:#b9787b;color:#342b2c}
 #admin-cloud-nav[hidden]{display:none!important}
 #page-admin-cloud .panel{min-height:150px}
 #page-admin-cloud .game-player-note{background:#101722;border-radius:8px;padding:12px}
+.admin-stat{padding:15px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);min-width:0}
+.admin-stat small{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.8px}
+.admin-stat strong{display:block;font:700 28px var(--display);margin-top:7px}
+.admin-widget-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}
+.admin-widget-options label{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:11px}
+.admin-widget-options input{accent-color:var(--purple)}
+.admin-mini-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px}
+.admin-mini-row:last-child{border-bottom:0}
+.admin-mini-row small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.admin-note{padding:11px 0;border-bottom:1px solid var(--line)}
+.admin-note:last-child{border-bottom:0}
+.admin-note p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0 0 7px}
+.admin-note small{color:var(--muted);font-size:9px}
+.admin-note button{font-size:10px}
 #admin-account-list .friend-card{flex-wrap:wrap;gap:10px}
 #admin-account-list .who{min-width:180px}
 #admin-account-list .account-state{font-size:9px;font-weight:800;letter-spacing:.4px}
@@ -451,6 +465,47 @@ body.admin-hacker .panel,body.admin-hacker .game,body.admin-hacker .tip{color:va
    <button type="button" class="distro-theme-choice" data-distro-theme="fedora"><span class="distro-theme-mark">f</span><b>Fedora</b><small>Fedora blue</small></button>
   </div>
   <p class="muted" id="distro-theme-status" role="status" style="margin-top:12px">Arch Linux theme selected.</p>
+ </div>
+ <div class="panel" id="admin-dashboard" style="margin:0 0 18px">
+  <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div><div class="eyebrow">SYSTEM OVERVIEW</div><h3 style="margin:0">Admin Dashboard</h3><p class="muted" style="margin-top:5px">A live overview of your KALANGAMER community.</p></div>
+   <button type="button" class="friend-action" id="admin-dashboard-refresh">↻ Refresh dashboard</button>
+  </div>
+  <div id="admin-quick-actions" data-admin-widget="quick-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0">
+   <button type="button" class="friend-action" data-admin-jump="admin-account-directory">Manage accounts</button>
+   <button type="button" class="friend-action" data-admin-jump="admin-notes-panel">Private notes</button>
+   <button type="button" class="friend-action" data-admin-jump="admin-recent-activity">Activity log</button>
+   <button type="button" class="friend-action" data-admin-open-games>Open game catalogue</button>
+  </div>
+  <div id="admin-dashboard-stats" data-admin-widget="stats" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0">
+   <div class="admin-stat"><small>REGISTERED ACCOUNTS</small><strong id="admin-stat-accounts">—</strong></div>
+   <div class="admin-stat"><small>ADMINISTRATORS</small><strong id="admin-stat-admins">—</strong></div>
+   <div class="admin-stat"><small>BANNED ACCOUNTS</small><strong id="admin-stat-banned">—</strong></div>
+   <div class="admin-stat"><small>GAMES IN CATALOGUE</small><strong id="admin-stat-games">—</strong></div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+   <div class="panel" data-admin-widget="registrations" style="margin:0"><div class="panel-head"><h3>Recent registrations</h3><span class="muted">Latest 5</span></div><div id="admin-recent-registrations"><div class="empty">Loading registrations…</div></div></div>
+   <div class="panel" id="admin-recent-activity" data-admin-widget="activity" style="margin:0"><div class="panel-head"><h3>Recent admin activity</h3><span class="muted">Latest 30</span></div><div id="admin-activity-list"><div class="empty">Loading activity…</div></div></div>
+  </div>
+ </div>
+ <div class="panel" id="admin-widget-settings" style="margin:0 0 18px">
+  <div class="panel-head"><div><div class="eyebrow">PERSONAL WORKSPACE</div><h3 style="margin:0">Dashboard widgets</h3></div><span class="muted">Saved on this device</span></div>
+  <p class="muted">Choose which dashboard panels you want to see. These settings affect only your admin view.</p>
+  <div class="admin-widget-options">
+   <label><input type="checkbox" data-admin-widget-toggle="stats" checked> Overview statistics</label>
+   <label><input type="checkbox" data-admin-widget-toggle="quick-actions" checked> Quick actions</label>
+   <label><input type="checkbox" data-admin-widget-toggle="registrations" checked> Recent registrations</label>
+   <label><input type="checkbox" data-admin-widget-toggle="activity" checked> Recent admin activity</label>
+   <label><input type="checkbox" data-admin-widget-toggle="notes" checked> Private notes</label>
+  </div>
+ </div>
+ <div class="panel" id="admin-notes-panel" data-admin-widget="notes" style="margin:0 0 18px">
+  <div class="panel-head"><div><div class="eyebrow">PRIVATE ADMIN WORKSPACE</div><h3 style="margin:0">Admin Notes</h3></div><span class="muted">Admin-only · private</span></div>
+  <form id="admin-note-form" style="display:grid;gap:9px;margin:12px 0">
+   <textarea id="admin-note-content" rows="3" maxlength="1200" placeholder="Write a private reminder or note…" required style="width:100%;padding:11px 13px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);resize:vertical"></textarea>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><small class="muted">Up to 1,200 characters</small><button class="primary" type="submit">Save private note</button></div>
+  </form>
+  <div id="admin-notes-list"><div class="empty">Loading private notes…</div></div>
  </div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:18px">
   <div class="panel"><div class="eyebrow">IDENTITY</div><h2 style="font:600 19px var(--display);margin:0 0 6px">Admin verified</h2><p class="muted">Your KALANGAMER admin permission is checked by Supabase.</p><span class="online">● AUTHORIZATION ACTIVE</span></div>
@@ -870,7 +925,7 @@ refreshSession();
      if(debug)debug.textContent="Community diagnostic: profile loaded; querying friend_requests…";
      const {data:adminFlag,error:adminError}=await db.rpc('is_kalangamer_admin');
      if(!adminError)isAdmin=adminFlag===true;
-     if(isAdmin){$('admin-panel').style.display='block';await loadAdminBans();await loadAdminAccounts();}
+     if(isAdmin){$('admin-panel').style.display='block';await loadAdminBans();await loadAdminAccounts();await loadAdminActivity();await loadAdminNotes();}
      $('profile-name').textContent=p.display_name||p.username;$('profile-handle').textContent='@'+p.username;
      $('profile-avatar').innerHTML=p.avatar_url?profileMedia(p.avatar_url,'Profile picture'):(p.display_name||p.username||'?')[0].toUpperCase();
      $('profile-banner').innerHTML=p.banner_url?profileMedia(p.banner_url,'Profile banner'):'';
@@ -914,7 +969,7 @@ refreshSession();
    const {data,error}=await db.functions.invoke('kalan-admin',{body:{action,user_id,reason}});
    if(error){toast('Admin action failed: '+error.message);return false;}
    if(data?.error){toast(data.error);return false;}
-   toast(data?.message||'Admin action complete.');await loadAdminBans();await loadAdminAccounts();$('admin-account-modal')?.classList.remove('open');return true;
+   toast(data?.message||'Admin action complete.');await loadAdminBans();await loadAdminAccounts();await loadAdminActivity();$('admin-account-modal')?.classList.remove('open');return true;
  }
  async function loadAdminBans(){
    if(!isAdmin)return;
@@ -943,13 +998,80 @@ refreshSession();
    $('admin-account-count').textContent=rows.length+' shown · '+adminAccounts.length+' total';
    $('admin-account-list').innerHTML=rows.length?rows.map(a=>'<div class="friend-card"><div class="avatar">'+initials(a.display_name||a.username||a.email||'?')+'</div><div class="who"><b>'+esc(a.display_name||a.username||'Unnamed account')+'</b><small>@'+esc(a.username||'username not set')+' · '+esc(a.email||'No email address')+'</small><small><span class="account-state '+(a.is_banned?'banned':'active')+'">'+(a.is_banned?'● BANNED':'● ACTIVE')+'</span> · '+(a.is_admin?'<span class="account-role">ADMIN</span>':'Regular member')+'</small></div><button class="friend-action" data-admin-account-view="'+a.id+'">Details</button>'+(a.is_admin?'<button class="friend-action" disabled title="Admin accounts cannot be banned">Protected</button>':a.is_banned?'<button class="friend-action accept" data-admin-unban="'+a.id+'">Unban</button>':'<button class="friend-action decline" data-admin-ban="'+a.id+'">Ban</button>')+'</div>').join(''):'<div class="empty">'+(adminAccounts.length?'No accounts match this search or filter.':'No registered accounts found.')+'</div>';
  }
+ let adminActivity=[],adminNotes=[];
+ function renderAdminDashboard(){
+   const total=adminAccounts.length;
+   $('admin-stat-accounts').textContent=total;
+   $('admin-stat-admins').textContent=adminAccounts.filter(a=>a.is_admin).length;
+   $('admin-stat-banned').textContent=adminAccounts.filter(a=>a.is_banned).length;
+   $('admin-stat-games').textContent=Array.isArray(games)?games.length:'—';
+   const recent=[...adminAccounts].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5);
+   $('admin-recent-registrations').innerHTML=recent.length?recent.map(a=>'<div class="admin-mini-row"><div><b>'+esc(a.display_name||a.username||'Unnamed account')+'</b><small>@'+esc(a.username||'username not set')+'</small></div><small>'+esc(a.created_at?new Date(a.created_at).toLocaleDateString():'Date unavailable')+'</small></div>').join(''):'<div class="empty">No registrations yet.</div>';
+ }
+ async function loadAdminActivity(){
+   if(!isAdmin)return;
+   const {data,error}=await db.functions.invoke('kalan-admin',{body:{action:'list_activity'}});
+   if(error||data?.error){$('admin-activity-list').innerHTML='<div class="empty">Could not load admin activity.</div>';return;}
+   adminActivity=data?.activity||[];
+   $('admin-activity-list').innerHTML=adminActivity.length?adminActivity.map(a=>'<div class="admin-mini-row"><div><b>'+esc(a.action)+'</b><small>By '+esc(a.actor?.display_name||a.actor?.username||'Admin')+(a.target_label?' · '+esc(a.target_label):'')+'</small></div><small>'+esc(a.created_at?new Date(a.created_at).toLocaleString():'')+'</small></div>').join(''):'<div class="empty">No admin actions recorded yet.</div>';
+ }
+ function renderAdminNotes(){
+   $('admin-notes-list').innerHTML=adminNotes.length?adminNotes.map(n=>'<div class="admin-note"><p>'+esc(n.content)+'</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><small>'+esc(n.author?.display_name||n.author?.username||'Admin')+' · '+esc(n.created_at?new Date(n.created_at).toLocaleString():'')+'</small><button type="button" class="friend-action decline" data-admin-note-delete="'+n.id+'">Delete</button></div></div>').join(''):'<div class="empty">No private notes yet.</div>';
+ }
+ async function loadAdminNotes(){
+   if(!isAdmin)return;
+   const {data,error}=await db.functions.invoke('kalan-admin',{body:{action:'list_notes'}});
+   if(error||data?.error){$('admin-notes-list').innerHTML='<div class="empty">Could not load private notes.</div>';return;}
+   adminNotes=data?.notes||[];
+   renderAdminNotes();
+ }
+ $('admin-note-form').addEventListener('submit',async e=>{
+   e.preventDefault();if(!isAdmin)return;
+   const content=$('admin-note-content').value.trim();if(!content)return;
+   const {data,error}=await db.functions.invoke('kalan-admin',{body:{action:'create_note',content}});
+   if(error||data?.error){toast('Could not save note: '+(data?.error||error?.message||'Unknown error'));return;}
+   $('admin-note-content').value='';toast(data?.message||'Private note saved.');
+   await loadAdminNotes();await loadAdminActivity();
+ });
+ document.addEventListener('click',async e=>{
+   const del=e.target.closest('[data-admin-note-delete]');
+   if(del&&isAdmin&&confirm('Delete this private note?')){
+     const {data,error}=await db.functions.invoke('kalan-admin',{body:{action:'delete_note',note_id:del.dataset.adminNoteDelete}});
+     if(error||data?.error){toast('Could not delete note: '+(data?.error||error?.message||'Unknown error'));return;}
+     toast(data?.message||'Note deleted.');await loadAdminNotes();await loadAdminActivity();
+   }
+   const jump=e.target.closest('[data-admin-jump]');
+   if(jump){document.getElementById(jump.dataset.adminJump)?.scrollIntoView({behavior:'smooth',block:'start'});}
+   if(e.target.closest('[data-admin-open-games]'))showPage('discover');
+ });
+ const adminWidgetKeys=['stats','quick-actions','registrations','activity','notes'];
+ function applyAdminWidgets(){
+   let prefs={};try{prefs=JSON.parse(localStorage.getItem('kalan-admin-widgets')||'{}')||{};}catch(_){}
+   adminWidgetKeys.forEach(key=>{
+     const visible=prefs[key]!==false;
+     document.querySelectorAll('[data-admin-widget="'+key+'"]').forEach(el=>el.hidden=!visible);
+     const control=document.querySelector('[data-admin-widget-toggle="'+key+'"]');if(control)control.checked=visible;
+   });
+ }
+ document.querySelectorAll('[data-admin-widget-toggle]').forEach(control=>control.addEventListener('change',()=>{
+   let prefs={};try{prefs=JSON.parse(localStorage.getItem('kalan-admin-widgets')||'{}')||{};}catch(_){}
+   prefs[control.dataset.adminWidgetToggle]=control.checked;
+   try{localStorage.setItem('kalan-admin-widgets',JSON.stringify(prefs));}catch(_){}
+   applyAdminWidgets();
+ }));
+ applyAdminWidgets();
+ async function refreshAdminDashboard(){
+   if(!isAdmin)return;
+   await loadAdminBans();await loadAdminAccounts();await loadAdminActivity();await loadAdminNotes();
+ }
+ $('admin-dashboard-refresh').addEventListener('click',refreshAdminDashboard);
  async function loadAdminAccounts(){
    if(!isAdmin)return;
    $('admin-account-list').innerHTML='<div class="empty">Loading registered accounts…</div>';
    const {data,error}=await db.functions.invoke('kalan-admin',{body:{action:'list_accounts'}});
    if(error||data?.error){$('admin-account-list').innerHTML='<div class="empty">Could not load accounts. '+esc(data?.error||error?.message||'Admin request failed.')+'</div>';$('admin-account-count').textContent='Unavailable';return;}
    adminAccounts=data?.accounts||[];
-   renderAdminAccounts();
+   renderAdminAccounts();renderAdminDashboard();
  }
  $('admin-account-refresh').addEventListener('click',loadAdminAccounts);
  $('admin-account-search').addEventListener('input',renderAdminAccounts);
