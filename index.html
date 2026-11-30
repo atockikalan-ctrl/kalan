@@ -914,7 +914,7 @@ refreshSession();
    const {data,error}=await db.functions.invoke('kalan-admin',{body:{action,user_id,reason}});
    if(error){toast('Admin action failed: '+error.message);return false;}
    if(data?.error){toast(data.error);return false;}
-   toast(data?.message||'Admin action complete.');await loadAdminBans();await loadAdminAccounts();return true;
+   toast(data?.message||'Admin action complete.');await loadAdminBans();await loadAdminAccounts();$('admin-account-modal')?.classList.remove('open');return true;
  }
  async function loadAdminBans(){
    if(!isAdmin)return;
