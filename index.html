@@ -445,6 +445,15 @@ body.admin-hacker .panel,body.admin-hacker .game,body.admin-hacker .tip{color:va
   <div class="panel"><div class="eyebrow">IDENTITY</div><h2 style="font:600 19px var(--display);margin:0 0 6px">Admin verified</h2><p class="muted">Your KALANGAMER admin permission is checked by Supabase.</p><span class="online">● AUTHORIZATION ACTIVE</span></div>
   <div class="panel"><div class="eyebrow">KALAN CLOUD</div><h2 style="font:600 19px var(--display);margin:0 0 6px">Not connected</h2><p class="muted">The secure Windows streaming agent has not been connected yet.</p><span class="muted">STREAM SERVICE: NOT CONFIGURED</span></div>
   <div class="panel"><div class="eyebrow">ACCESS CONTROL</div><h2 style="font:600 19px var(--display);margin:0 0 6px">Separate access paths</h2><p class="muted">Admin access uses your verified account. Guest access will use its own 128-digit code.</p><span class="muted">NO GUEST CODE CREATED</span></div>
+
+ <div class="panel" id="admin-account-directory" style="margin:0 0 18px">
+  <div class="panel-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+   <div><div class="eyebrow">ACCOUNT MANAGEMENT · OWNER ONLY</div><h3 style="margin:0">Account Directory</h3><p class="muted" style="margin-top:5px">Registered KALANGAMER accounts and their sign-in email addresses.</p></div>
+   <div style="display:flex;gap:8px;align-items:center"><span class="muted" id="admin-account-count">Not loaded</span><button type="button" class="friend-action" id="admin-account-refresh">↻ Refresh</button></div>
+  </div>
+  <input id="admin-account-search" type="search" placeholder="Search name, @username, or email…" autocomplete="off" style="width:100%;margin:12px 0;padding:11px 13px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+  <div id="admin-account-list"><div class="empty">Account list will load after admin verification.</div></div>
+ </div>
  </div>
  
 </section>
@@ -844,7 +853,7 @@ refreshSession();
      if(debug)debug.textContent="Community diagnostic: profile loaded; querying friend_requests…";
      const {data:adminFlag,error:adminError}=await db.rpc('is_kalangamer_admin');
      if(!adminError)isAdmin=adminFlag===true;
-     if(isAdmin){$('admin-panel').style.display='block';await loadAdminBans();}
+     if(isAdmin){$('admin-panel').style.display='block';await loadAdminBans();await loadAdminAccounts();}
      $('profile-name').textContent=p.display_name||p.username;$('profile-handle').textContent='@'+p.username;
      $('profile-avatar').innerHTML=p.avatar_url?profileMedia(p.avatar_url,'Profile picture'):(p.display_name||p.username||'?')[0].toUpperCase();
      $('profile-banner').innerHTML=p.banner_url?profileMedia(p.banner_url,'Profile banner'):'';
@@ -897,6 +906,23 @@ refreshSession();
    const bans=data?.bans||[];
    $('admin-bans').innerHTML=bans.length?bans.map(b=>'<div class="friend-card"><div class="avatar">!</div><div class="who"><b>'+esc(b.profile?.display_name||b.profile?.username||'Unknown player')+'</b><small>@'+esc(b.profile?.username||'unknown')+' · '+esc(b.reason||'No reason given')+'</small></div><button class="friend-action accept" data-admin-unban="'+b.user_id+'">Unban</button></div>').join(''):'<div class="empty">No banned accounts.</div>';
  }
+ let adminAccounts=[];
+ async function renderAdminAccounts(){
+   const q=($('admin-account-search')?.value||'').trim().toLowerCase();
+   const rows=adminAccounts.filter(a=>[a.display_name,a.username,a.email].some(v=>String(v||'').toLowerCase().includes(q)));
+   $('admin-account-count').textContent=adminAccounts.length+' account'+(adminAccounts.length===1?'':'s');
+   $('admin-account-list').innerHTML=rows.length?rows.map(a=>'<div class="friend-card"><div class="avatar">'+initials(a.display_name||a.username||a.email||'?')+'</div><div class="who"><b>'+esc(a.display_name||a.username||'Unnamed account')+'</b><small>@'+esc(a.username||'username not set')+'</small><small>'+esc(a.email||'No email address')+'</small></div></div>').join(''):'<div class="empty">'+(adminAccounts.length?'No accounts match your search.':'No registered accounts found.')+'</div>';
+ }
+ async function loadAdminAccounts(){
+   if(!isAdmin)return;
+   $('admin-account-list').innerHTML='<div class="empty">Loading registered accounts…</div>';
+   const {data,error}=await db.functions.invoke('kalan-admin',{body:{action:'list_accounts'}});
+   if(error||data?.error){$('admin-account-list').innerHTML='<div class="empty">Could not load accounts. '+esc(data?.error||error?.message||'Admin request failed.')+'</div>';$('admin-account-count').textContent='Unavailable';return;}
+   adminAccounts=data?.accounts||[];
+   renderAdminAccounts();
+ }
+ $('admin-account-refresh').addEventListener('click',loadAdminAccounts);
+ $('admin-account-search').addEventListener('input',renderAdminAccounts);
  async function search(){
    if(!me){toast('Sign in first.');return;}const q=$('member-search').value.trim();if(q.length<3){toast('Enter at least 3 characters.');return;}
    const {data,error}=await db.from('profiles').select('id,username,display_name,bio,favorite_game,status_message').ilike('username',q.replace(/[%_]/g,'')+'%').neq('id',me.id).limit(20);
