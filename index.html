@@ -443,6 +443,23 @@ body.admin-hacker .primary,body.admin-hacker .light{color:#fff}
 body.admin-hacker .distro-theme-choice.active{border-color:var(--admin-accent);color:var(--admin-accent)}
 body.admin-hacker .panel,body.admin-hacker .game,body.admin-hacker .tip{color:var(--admin-ink)}
 </style>
+
+<style id="kalan-admin-suite-css">
+#admin-security-center,#admin-analytics,#admin-moderation-center,#admin-website-controls,#admin-system-diagnostics,#admin-command-center{scroll-margin-top:20px}
+.admin-health-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}
+.admin-health-row:last-child{border:0}.admin-health-status{font-size:9px;font-weight:800;letter-spacing:.5px}
+.admin-health-status.ok{color:#4c9b67}.admin-health-status.attention{color:#c27b4e}
+.admin-bar-row{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;gap:9px;align-items:center;padding:7px 0;font-size:10px}
+.admin-bar-track{height:8px;border-radius:10px;background:var(--panel2);overflow:hidden}.admin-bar-fill{height:100%;border-radius:10px;background:var(--purple)}
+.admin-case{padding:12px 0;border-bottom:1px solid var(--line)}.admin-case:last-child{border:0}
+.admin-case p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;margin:7px 0}
+.admin-case select{padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text)}
+.admin-pin{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}
+#kalan-maintenance-screen{position:fixed;inset:0;z-index:99999;background:#111713;color:#f2f5ee;display:grid;place-items:center;padding:24px;text-align:center}
+#kalan-maintenance-screen[hidden],#kalan-announcement-banner[hidden]{display:none!important}
+#kalan-maintenance-screen>div{max-width:560px}.kalan-announcement{position:relative;z-index:9998;background:#71836a;color:#fff;padding:10px 16px;text-align:center;font-size:12px;font-weight:700}
+@media(max-width:600px){.admin-bar-row{grid-template-columns:1fr auto}.admin-bar-track{grid-column:1/-1;grid-row:2}}
+</style>
 </head>
 <body><div class="shell">
 <aside class="sidebar" id="sidebar"><a class="brand" href="#"><span class="brand-mark">K</span>kalan<em>.</em></a><div class="side-label">MENU</div><nav class="nav"><button class="active" data-page="home"><span>⌂</span>Home</button><button data-page="minecraft-hub"><span>⛏</span>Minecraft</button><button data-page="discover"><span>⌕</span>Discover</button><button data-page="github-games"><span>🌐</span>GitHub Games</button><button data-page="omni-anime"><span>▶</span>OmniAnime</button><button data-page="library"><span>▣</span>My library</button><button data-page="media"><span>♫</span>KALAN Media</button><button data-page="web"><span>◎</span>KALAN Web</button><button data-page="challenges"><span>🏆</span>Challenges</button><button data-page="community"><span>◉</span>Community</button><button data-page="friends"><span>♧</span>Friends</button><button data-page="messages"><span>✉</span>Messages</button><button data-page="feed"><span>▤</span>Community feed</button><button data-page="activity"><span>◷</span>Activity</button><button data-page="parties"><span>♧</span>Parties</button><button data-page="game-nights"><span>☾</span>Game Nights</button><button data-page="player-finder"><span>⌕</span>Player Finder</button><button data-page="admin-cloud" id="admin-cloud-nav" hidden><span>⬡</span>Admin Control Room</button></nav><div class="side-label spacer">YOUR SPACE</div><nav class="nav"><button data-page="profile"><span>♙</span>My profile</button><button data-page="leaderboards"><span>♜</span>Leaderboards</button></nav><div class="sidebar-bottom"><div class="tip"><div style="color:#b7a5ff;margin-bottom:8px">✦ YOUR NEXT ADVENTURE</div><b>Find something new to play.</b><p>A whole universe is waiting.</p><button data-page="discover">Explore games →</button></div><div class="user-mini"><div class="avatar" id="side-avatar">K</div><div><b id="side-name">Kalan</b><small id="side-handle">@kalan</small></div></div></div></aside>
@@ -512,6 +529,52 @@ body.admin-hacker .panel,body.admin-hacker .game,body.admin-hacker .tip{color:va
   <div class="panel"><div class="eyebrow">KALAN CLOUD</div><h2 style="font:600 19px var(--display);margin:0 0 6px">Not connected</h2><p class="muted">The secure Windows streaming agent has not been connected yet.</p><span class="muted">STREAM SERVICE: NOT CONFIGURED</span></div>
   <div class="panel"><div class="eyebrow">ACCESS CONTROL</div><h2 style="font:600 19px var(--display);margin:0 0 6px">Separate access paths</h2><p class="muted">Admin access uses your verified account. Guest access will use its own 128-digit code.</p><span class="muted">NO GUEST CODE CREATED</span></div>
 
+
+ <div class="panel" id="admin-security-center" style="margin:0 0 18px">
+  <div class="panel-head"><div><div class="eyebrow">SECURITY · ACCOUNT HEALTH</div><h3 style="margin:0">Security Center</h3><p class="muted" style="margin-top:5px">Successful sign-in history and account hygiene. Failed-password events are not exposed by this Auth API.</p></div><button type="button" class="friend-action" id="admin-security-refresh">↻ Refresh</button></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:12px 0">
+   <div class="admin-stat"><small>ACCOUNTS</small><strong id="security-total">—</strong></div><div class="admin-stat"><small>UNVERIFIED EMAILS</small><strong id="security-unverified">—</strong></div><div class="admin-stat"><small>NEVER SIGNED IN</small><strong id="security-never">—</strong></div><div class="admin-stat"><small>BANNED</small><strong id="security-banned">—</strong></div>
+  </div><div id="security-signins"><div class="empty">Sign-in history will load here.</div></div>
+ </div>
+ <div class="panel" id="admin-analytics" style="margin:0 0 18px">
+  <div class="panel-head"><div><div class="eyebrow">COMMUNITY INSIGHTS</div><h3 style="margin:0">Website Analytics</h3><p class="muted" style="margin-top:5px">Based on actual recorded game launches and registered profiles.</p></div><button type="button" class="friend-action" id="admin-analytics-refresh">↻ Refresh</button></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0"><div class="admin-stat"><small>PLAYER PROFILES</small><strong id="analytics-accounts">—</strong></div><div class="admin-stat"><small>RECORDED GAME LAUNCHES</small><strong id="analytics-plays">—</strong></div></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px"><div class="panel" style="margin:0"><h3>Most launched games</h3><div id="analytics-top-games"><div class="empty">Loading…</div></div></div><div class="panel" style="margin:0"><h3>Daily launches · latest 14 days</h3><div id="analytics-daily"><div class="empty">Loading…</div></div></div></div><p class="muted" id="analytics-note" style="margin-top:10px"></p>
+ </div>
+ <div class="panel" id="admin-moderation-center" style="margin:0 0 18px">
+  <div class="panel-head"><div><div class="eyebrow">TRUST & SAFETY</div><h3 style="margin:0">Moderation Center</h3><p class="muted" style="margin-top:5px">Create internal cases, track investigations, and record outcomes.</p></div><button type="button" class="friend-action" id="admin-reports-refresh">↻ Refresh</button></div>
+  <form id="admin-case-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin:14px 0">
+   <input id="admin-case-target" placeholder="Target account UUID (optional)" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text)">
+   <select id="admin-case-category" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text)"><option value="community">Community conduct</option><option value="chat">Chat</option><option value="account">Account concern</option><option value="other">Other</option></select>
+   <textarea id="admin-case-details" rows="2" maxlength="2000" required placeholder="Describe the issue and any evidence…" style="grid-column:1/-1;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text)"></textarea>
+   <button class="primary" type="submit" style="justify-self:start">Create moderation case</button>
+  </form><div id="admin-report-list"><div class="empty">No cases loaded.</div></div>
+ </div>
+ <div class="panel" id="admin-website-controls" style="margin:0 0 18px">
+  <div class="panel-head"><div><div class="eyebrow">GLOBAL SETTINGS · ADMIN ONLY</div><h3 style="margin:0">Website Controls</h3><p class="muted" style="margin-top:5px">Changes are saved centrally and applied by the site control script.</p></div><button type="button" class="friend-action" id="admin-site-refresh">↻ Refresh</button></div>
+  <label style="display:flex;gap:9px;align-items:center;margin:12px 0"><input type="checkbox" id="site-maintenance"> <b>Maintenance mode</b> <span class="muted">Blocks regular visitors while enabled</span></label>
+  <label style="display:flex;gap:9px;align-items:center;margin:12px 0"><input type="checkbox" id="site-registration"> <b>Allow new registrations</b></label>
+  <label style="display:block;margin:12px 0">Site-wide announcement<textarea id="site-announcement" rows="2" maxlength="500" placeholder="Leave blank to hide the announcement…" style="display:block;width:100%;margin-top:7px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text)"></textarea></label>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="primary" id="admin-site-save">Save website controls</button><span class="muted" id="site-settings-status">Loading settings…</span></div>
+ </div>
+ <div class="panel" id="admin-system-diagnostics" style="margin:0 0 18px">
+  <div class="panel-head"><div><div class="eyebrow">PLATFORM HEALTH</div><h3 style="margin:0">System Diagnostics</h3><p class="muted" style="margin-top:5px">Live checks against the services KALANGAMER depends on.</p></div><button type="button" class="friend-action" id="admin-diagnostics-refresh">↻ Run checks</button></div>
+  <div id="admin-diagnostics-list"><div class="empty">Run diagnostics to check connected services.</div></div><p class="muted" id="diagnostics-time" style="margin-top:10px"></p>
+ </div>
+ <div class="panel" id="admin-command-center" style="margin:0 0 18px">
+  <div class="panel-head"><div><div class="eyebrow">ADMIN WORKSPACE</div><h3 style="margin:0">Admin Command Center</h3><p class="muted" style="margin-top:5px">Search admin tools and pin accounts for quick access.</p></div></div>
+  <input id="admin-command-search" type="search" placeholder="Search admin tools…" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);margin:10px 0">
+  <div id="admin-command-results" style="display:flex;gap:8px;flex-wrap:wrap">
+   <button type="button" class="friend-action" data-admin-command="security" data-admin-jump="admin-security-center">Security Center</button>
+   <button type="button" class="friend-action" data-admin-command="analytics" data-admin-jump="admin-analytics">Website Analytics</button>
+   <button type="button" class="friend-action" data-admin-command="moderation reports" data-admin-jump="admin-moderation-center">Moderation Center</button>
+   <button type="button" class="friend-action" data-admin-command="website maintenance settings" data-admin-jump="admin-website-controls">Website Controls</button>
+   <button type="button" class="friend-action" data-admin-command="system diagnostics health" data-admin-jump="admin-system-diagnostics">System Diagnostics</button>
+   <button type="button" class="friend-action" data-admin-command="accounts directory" data-admin-jump="admin-account-directory">Account Directory</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><input id="admin-pin-account" placeholder="Account UUID to pin" style="flex:1;min-width:220px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text)"><button type="button" class="friend-action" id="admin-pin-save">Pin account</button></div>
+  <div id="admin-pinned-accounts" style="margin-top:10px"><div class="empty">No pinned accounts on this device.</div></div>
+ </div>
  <div class="panel" id="admin-account-directory" style="margin:0 0 18px">
   <div class="panel-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
    <div><div class="eyebrow">ACCOUNT MANAGEMENT · OWNER ONLY</div><h3 style="margin:0">Account Directory</h3><p class="muted" style="margin-top:5px">Registered KALANGAMER accounts and their sign-in email addresses.</p></div>
@@ -1335,4 +1398,101 @@ $('profile-modal').classList.remove('open');toast('Profile updated!');await refr
 </script>
 
 <script src="/kalan-enhancement-pack.js"></script>
+
+<script id="kalan-admin-suite-script">
+(()=>{
+ const db=window.kalanSupabase;if(!db)return;
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const toast=s=>{const t=$('toast');if(!t)return;t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)};
+ let activeAdmin=window.kalanIsAdmin===true;
+ const invoke=async(action,extra={})=>{const {data,error}=await db.functions.invoke('kalan-admin',{body:{action,...extra}});if(error)throw error;if(data?.error)throw new Error(data.error);return data||{}};
+ const when=v=>v?new Date(v).toLocaleString():'Never';
+ async function loadSecurity(){
+  const d=await invoke('list_security');$('security-total').textContent=d.total??0;$('security-unverified').textContent=d.unverified??0;$('security-never').textContent=d.never_signed_in??0;$('security-banned').textContent=d.banned??0;
+  $('security-signins').innerHTML=(d.recent_signins||[]).length?d.recent_signins.map(u=>'<div class="admin-mini-row"><div><b>'+esc(u.email||'No email')+'</b><small>Last successful sign-in: '+esc(when(u.last_sign_in_at))+'</small></div><span class="admin-health-status '+(u.is_banned?'attention':'ok')+'">'+(u.is_banned?'BANNED':u.email_confirmed_at?'VERIFIED':'UNVERIFIED')+'</span></div>').join(''):'<div class="empty">No successful sign-ins recorded yet.</div>';
+ }
+ async function loadAnalytics(){
+  const d=await invoke('get_analytics');$('analytics-accounts').textContent=d.accounts??0;$('analytics-plays').textContent=d.tracked_sessions??0;
+  const games=d.top_games||[],max=Math.max(1,...games.map(x=>x.plays));
+  $('analytics-top-games').innerHTML=games.length?games.map(g=>'<div class="admin-bar-row"><b>'+esc(g.title)+'</b><div class="admin-bar-track"><div class="admin-bar-fill" style="width:'+Math.max(2,g.plays/max*100)+'%"></div></div><span>'+g.plays+'</span></div>').join(''):'<div class="empty">No game launches have been recorded yet.</div>';
+  const days=d.daily_activity||[],peak=Math.max(1,...days.map(x=>x.plays));
+  $('analytics-daily').innerHTML=days.length?days.map(x=>'<div class="admin-bar-row"><b>'+esc(x.date)+'</b><div class="admin-bar-track"><div class="admin-bar-fill" style="width:'+Math.max(2,x.plays/peak*100)+'%"></div></div><span>'+x.plays+'</span></div>').join(''):'<div class="empty">No daily activity recorded.</div>';
+  $('analytics-note').textContent=d.note||'';
+ }
+ async function loadReports(){
+  const d=await invoke('list_reports'),rows=d.reports||[];
+  $('admin-report-list').innerHTML=rows.length?rows.map(r=>'<div class="admin-case"><div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><b>'+esc(r.category)+' · '+esc(r.target_label||r.target_user_id||'No target account')+'</b><span class="muted">'+esc(r.status.toUpperCase())+' · '+esc(when(r.created_at))+'</span></div><p>'+esc(r.details)+'</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select data-case-status="'+r.id+'"><option value="open" '+(r.status==='open'?'selected':'')+'>Open</option><option value="reviewing" '+(r.status==='reviewing'?'selected':'')+'>Reviewing</option><option value="resolved" '+(r.status==='resolved'?'selected':'')+'>Resolved</option><option value="dismissed" '+(r.status==='dismissed'?'selected':'')+'>Dismissed</option></select><button type="button" class="friend-action" data-case-update="'+r.id+'">Save status</button>'+(r.target_user_id?'<button type="button" class="friend-action" data-case-account="'+r.target_user_id+'">Find account</button>':'')+'</div></div>').join(''):'<div class="empty">No moderation cases yet. Create a case above to start an investigation.</div>';
+ }
+ async function loadSiteSettings(){
+  const d=await invoke('get_site_settings'),s=d.settings||{};
+  $('site-maintenance').checked=!!s.maintenance_mode;$('site-registration').checked=s.registration_enabled!==false;$('site-announcement').value=s.announcement||'';
+  $('site-settings-status').textContent='Last updated: '+when(s.updated_at);
+ }
+ async function saveSiteSettings(){
+  const maintenance=$('site-maintenance').checked;
+  if(maintenance&&!confirm('Enable maintenance mode? Regular visitors will be blocked until you turn it off.'))return;
+  if(!maintenance&&activeAdmin===false)return;
+  const d=await invoke('update_site_settings',{maintenance_mode:maintenance,registration_enabled:$('site-registration').checked,announcement:$('site-announcement').value});
+  $('site-settings-status').textContent='Saved just now';toast(d.message||'Website controls saved.');await applyPublicSettings();
+ }
+ async function loadDiagnostics(){
+  const d=await invoke('get_diagnostics');$('admin-diagnostics-list').innerHTML=(d.checks||[]).map(c=>'<div class="admin-health-row"><div><b>'+esc(c.name)+'</b><div class="muted">'+esc(c.detail)+'</div></div><span class="admin-health-status '+(c.status==='ok'?'ok':'attention')+'">'+(c.status==='ok'?'● HEALTHY':'● ATTENTION')+'</span></div>').join('')||'<div class="empty">No diagnostics returned.</div>';
+  $('diagnostics-time').textContent='Checked '+when(d.checked_at)+' · '+(d.healthy?'All checks passed':'One or more checks need attention');
+ }
+ async function createCase(e){
+  e.preventDefault();const details=$('admin-case-details').value.trim();if(!details)return;
+  try{await invoke('create_report',{details,category:$('admin-case-category').value,target_user_id:$('admin-case-target').value.trim()||null,target_label:$('admin-case-target').value.trim()});$('admin-case-form').reset();toast('Moderation case created.');await loadReports();}catch(err){toast('Could not create case: '+err.message);}
+ }
+ async function updateCase(id){
+  const status=document.querySelector('[data-case-status="'+id+'"]')?.value;if(!status)return;
+  try{await invoke('update_report',{report_id:id,status});toast('Moderation case updated.');await loadReports();}catch(err){toast('Could not update case: '+err.message);}
+ }
+ async function applyPublicSettings(){
+  const {data,error}=await db.from('admin_site_settings').select('maintenance_mode,announcement,registration_enabled').eq('id',true).maybeSingle();
+  if(error||!data)return;
+  let banner=$('kalan-announcement-banner');if(!banner){banner=document.createElement('div');banner.id='kalan-announcement-banner';banner.className='kalan-announcement';document.body.prepend(banner);}
+  banner.textContent=data.announcement||'';banner.hidden=!data.announcement;
+  let screen=$('kalan-maintenance-screen');if(!screen){screen=document.createElement('div');screen.id='kalan-maintenance-screen';screen.innerHTML='<div><div style="font-size:42px;margin-bottom:12px">⚙</div><h1>We’ll be right back.</h1><p>KALANGAMER is temporarily undergoing maintenance. Please check back soon.</p></div>';document.body.append(screen);}
+  screen.hidden=!data.maintenance_mode||activeAdmin;
+  const signup=$('show-signup');if(signup){signup.disabled=data.registration_enabled===false;signup.title=signup.disabled?'New registrations are temporarily disabled':'';signup.style.opacity=signup.disabled?'.45':'';}
+  const signupForm=$('signup-form');if(signupForm){signupForm.dataset.registrationDisabled=data.registration_enabled===false?'true':'false';}
+ }
+ function loadPins(){
+  let pins=[];try{pins=JSON.parse(localStorage.getItem('kalan-admin-pinned-accounts')||'[]')}catch(_){}
+  $('admin-pinned-accounts').innerHTML=pins.length?pins.map(id=>'<div class="admin-pin"><span>'+esc(id)+'</span><button type="button" class="friend-action" data-open-pinned="'+esc(id)+'">Open account directory</button><button type="button" class="friend-action" data-unpin="'+esc(id)+'">Unpin</button></div>').join(''):'<div class="empty">No pinned accounts on this device.</div>';
+ }
+ function bind(){
+  $('admin-security-refresh').onclick=()=>loadSecurity().catch(e=>toast(e.message));
+  $('admin-analytics-refresh').onclick=()=>loadAnalytics().catch(e=>toast(e.message));
+  $('admin-reports-refresh').onclick=()=>loadReports().catch(e=>toast(e.message));
+  $('admin-site-refresh').onclick=()=>loadSiteSettings().catch(e=>toast(e.message));
+  $('admin-site-save').onclick=()=>saveSiteSettings().catch(e=>toast('Could not save settings: '+e.message));
+  $('admin-diagnostics-refresh').onclick=()=>loadDiagnostics().catch(e=>toast(e.message));
+  $('admin-case-form').addEventListener('submit',createCase);
+  $('admin-command-search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('[data-admin-command]').forEach(b=>b.hidden=!b.dataset.adminCommand.includes(q));});
+  $('admin-pin-save').onclick=()=>{const id=$('admin-pin-account').value.trim();if(!/^[0-9a-f-]{36}$/i.test(id)){toast('Enter a valid account UUID.');return;}let pins=[];try{pins=JSON.parse(localStorage.getItem('kalan-admin-pinned-accounts')||'[]')}catch(_){}if(!pins.includes(id))pins.unshift(id);try{localStorage.setItem('kalan-admin-pinned-accounts',JSON.stringify(pins.slice(0,20)))}catch(_){}$('admin-pin-account').value='';loadPins();toast('Account pinned on this device.');};
+  document.addEventListener('click',e=>{
+   const update=e.target.closest('[data-case-update]');if(update)updateCase(update.dataset.caseUpdate);
+   const account=e.target.closest('[data-case-account]');if(account){document.querySelector('[data-admin-jump="admin-account-directory"]')?.click();setTimeout(()=>{const input=$('admin-account-search');if(input)input.value=account.dataset.caseAccount;input?.dispatchEvent(new Event('input',{bubbles:true}));},250);}
+   const unpin=e.target.closest('[data-unpin]');if(unpin){let pins=[];try{pins=JSON.parse(localStorage.getItem('kalan-admin-pinned-accounts')||'[]')}catch(_){};localStorage.setItem('kalan-admin-pinned-accounts',JSON.stringify(pins.filter(x=>x!==unpin.dataset.unpin)));loadPins();}
+   const open=e.target.closest('[data-open-pinned]');if(open){document.querySelector('[data-admin-jump="admin-account-directory"]')?.click();$('admin-account-search').value=open.dataset.openPinned;$('admin-account-search').dispatchEvent(new Event('input',{bubbles:true}));}
+   const jump=e.target.closest('[data-admin-jump]');if(jump){const target=$(jump.dataset.adminJump);target?.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  $('admin-dashboard-refresh').addEventListener('click',()=>Promise.all([loadSecurity(),loadAnalytics(),loadReports(),loadSiteSettings(),loadDiagnostics()]).then(()=>toast('Admin dashboard refreshed.')).catch(e=>toast('Refresh failed: '+e.message)));
+  $('signup-form')?.addEventListener('submit',e=>{if($('signup-form').dataset.registrationDisabled==='true'){e.preventDefault();e.stopImmediatePropagation();toast('New registrations are temporarily disabled.');}},true);
+  $('show-signup')?.addEventListener('click',e=>{if($('show-signup').disabled){e.preventDefault();toast('New registrations are temporarily disabled.');}},true);
+ }
+ async function refreshAll(){
+  if(!activeAdmin)return;
+  const jobs=[loadSecurity(),loadAnalytics(),loadReports(),loadSiteSettings(),loadDiagnostics()];
+  const results=await Promise.allSettled(jobs);loadPins();
+  const failed=results.filter(x=>x.status==='rejected');if(failed.length)console.warn('Some admin panels did not load',failed);
+ }
+ window.addEventListener('kalan-admin-theme',e=>{activeAdmin=e.detail?.active===true;applyPublicSettings();if(activeAdmin)refreshAll();});
+ bind();applyPublicSettings();
+ if(activeAdmin)refreshAll();
+ db.auth.onAuthStateChange(()=>setTimeout(()=>{activeAdmin=window.kalanIsAdmin===true;applyPublicSettings();if(activeAdmin)refreshAll();},300));
+})();
+</script>
 </body></html>
