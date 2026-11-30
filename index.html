@@ -1054,7 +1054,7 @@ refreshSession();
    const q=($('admin-account-search')?.value||'').trim().toLowerCase();
    const filter=$('admin-account-filter')?.value||'all';
    const rows=adminAccounts.filter(a=>{
-     const matchesSearch=[a.display_name,a.username,a.email].some(v=>String(v||'').toLowerCase().includes(q));
+     const matchesSearch=[a.id,a.display_name,a.username,a.email].some(v=>String(v||'').toLowerCase().includes(q));
      const matchesFilter=filter==='all'||(filter==='admin'&&a.is_admin)||(filter==='member'&&!a.is_admin)||(filter==='banned'&&a.is_banned)||(filter==='active'&&!a.is_banned);
      return matchesSearch&&matchesFilter;
    });
@@ -1422,7 +1422,7 @@ $('profile-modal').classList.remove('open');toast('Profile updated!');await refr
  }
  async function loadReports(){
   const d=await invoke('list_reports'),rows=d.reports||[];
-  $('admin-report-list').innerHTML=rows.length?rows.map(r=>'<div class="admin-case"><div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><b>'+esc(r.category)+' · '+esc(r.target_label||r.target_user_id||'No target account')+'</b><span class="muted">'+esc(r.status.toUpperCase())+' · '+esc(when(r.created_at))+'</span></div><p>'+esc(r.details)+'</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select data-case-status="'+r.id+'"><option value="open" '+(r.status==='open'?'selected':'')+'>Open</option><option value="reviewing" '+(r.status==='reviewing'?'selected':'')+'>Reviewing</option><option value="resolved" '+(r.status==='resolved'?'selected':'')+'>Resolved</option><option value="dismissed" '+(r.status==='dismissed'?'selected':'')+'>Dismissed</option></select><button type="button" class="friend-action" data-case-update="'+r.id+'">Save status</button>'+(r.target_user_id?'<button type="button" class="friend-action" data-case-account="'+r.target_user_id+'">Find account</button>':'')+'</div></div>').join(''):'<div class="empty">No moderation cases yet. Create a case above to start an investigation.</div>';
+  $('admin-report-list').innerHTML=rows.length?rows.map(r=>'<div class="admin-case"><div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><b>'+esc(r.category)+' · '+esc(r.target_label||r.target_user_id||'No target account')+'</b><span class="muted">'+esc(r.status.toUpperCase())+' · '+esc(when(r.created_at))+'</span></div><p>'+esc(r.details)+'</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select data-case-status="'+r.id+'" data-case-source="'+r.source+'"><option value="open" '+(r.status==='open'?'selected':'')+'>Open</option><option value="reviewing" '+(r.status==='reviewing'?'selected':'')+'>Reviewing</option><option value="resolved" '+(r.status==='resolved'?'selected':'')+'>Resolved</option><option value="dismissed" '+(r.status==='dismissed'?'selected':'')+'>Dismissed</option></select><button type="button" class="friend-action" data-case-update="'+r.id+'" data-case-source="'+r.source+'">Save status</button>'+(r.target_user_id?'<button type="button" class="friend-action" data-case-account="'+r.target_user_id+'">Find account</button>':'')+'</div></div>').join(''):'<div class="empty">No moderation cases yet. Create a case above to start an investigation.</div>';
  }
  async function loadSiteSettings(){
   const d=await invoke('get_site_settings'),s=d.settings||{};
@@ -1445,8 +1445,8 @@ $('profile-modal').classList.remove('open');toast('Profile updated!');await refr
   try{await invoke('create_report',{details,category:$('admin-case-category').value,target_user_id:$('admin-case-target').value.trim()||null,target_label:$('admin-case-target').value.trim()});$('admin-case-form').reset();toast('Moderation case created.');await loadReports();}catch(err){toast('Could not create case: '+err.message);}
  }
  async function updateCase(id){
-  const status=document.querySelector('[data-case-status="'+id+'"]')?.value;if(!status)return;
-  try{await invoke('update_report',{report_id:id,status});toast('Moderation case updated.');await loadReports();}catch(err){toast('Could not update case: '+err.message);}
+  const status=document.querySelector('[data-case-status="'+id+'"]')?.value,source=document.querySelector('[data-case-status="'+id+'"]')?.dataset.caseSource||'admin_case';if(!status)return;
+  try{await invoke('update_report',{report_id:id,status,source});toast('Moderation case updated.');await loadReports();}catch(err){toast('Could not update case: '+err.message);}
  }
  async function applyPublicSettings(){
   const {data,error}=await db.from('admin_site_settings').select('maintenance_mode,announcement,registration_enabled').eq('id',true).maybeSingle();
