@@ -322,6 +322,17 @@ body{background:#b9787b;color:#342b2c}
 #admin-cloud-nav[hidden]{display:none!important}
 #page-admin-cloud .panel{min-height:150px}
 #page-admin-cloud .game-player-note{background:#101722;border-radius:8px;padding:12px}
+#admin-account-list .friend-card{flex-wrap:wrap;gap:10px}
+#admin-account-list .who{min-width:180px}
+#admin-account-list .account-state{font-size:9px;font-weight:800;letter-spacing:.4px}
+#admin-account-list .account-state.active{color:#54865a}
+#admin-account-list .account-state.banned{color:#c35b5b}
+#admin-account-list .account-role{font-size:9px;font-weight:800;color:#8067bd}
+.account-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.account-detail-grid>div{padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);min-width:0}
+.account-detail-grid small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.account-detail-grid b{font-size:11px;overflow-wrap:anywhere}
+@media(max-width:520px){.account-detail-grid{grid-template-columns:1fr}}
 </style>
 
 <style id="kalan-admin-hacker-theme">
@@ -451,7 +462,12 @@ body.admin-hacker .panel,body.admin-hacker .game,body.admin-hacker .tip{color:va
    <div><div class="eyebrow">ACCOUNT MANAGEMENT · OWNER ONLY</div><h3 style="margin:0">Account Directory</h3><p class="muted" style="margin-top:5px">Registered KALANGAMER accounts and their sign-in email addresses.</p></div>
    <div style="display:flex;gap:8px;align-items:center"><span class="muted" id="admin-account-count">Not loaded</span><button type="button" class="friend-action" id="admin-account-refresh">↻ Refresh</button></div>
   </div>
-  <input id="admin-account-search" type="search" placeholder="Search name, @username, or email…" autocomplete="off" style="width:100%;margin:12px 0;padding:11px 13px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin:12px 0">
+   <input id="admin-account-search" type="search" placeholder="Search name, @username, or email…" autocomplete="off" style="flex:1;min-width:220px;padding:11px 13px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+   <select id="admin-account-filter" aria-label="Filter accounts" style="min-width:150px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+    <option value="all">All accounts</option><option value="admin">Admins</option><option value="member">Regular members</option><option value="banned">Banned accounts</option><option value="active">Active accounts</option>
+   </select>
+  </div>
   <div id="admin-account-list"><div class="empty">Account list will load after admin verification.</div></div>
  </div>
  </div>
@@ -511,7 +527,8 @@ body.admin-hacker .panel,body.admin-hacker .game,body.admin-hacker .tip{color:va
 <section class="page" id="page-notifications"><div class="page-head"><div class="eyebrow">A LITTLE UPDATE</div><h1>Notifications<span>.</span></h1><p class="muted">Friend requests, post likes, and activity around your parties.</p></div><div class="panel"><div class="panel-head"><h3>Your notifications</h3></div><div id="notification-list"></div></div></section>
 <section class="page" id="page-leaderboards"><div class="page-head"><div class="eyebrow">THE COMPETITION</div><h1>Leaderboards<span>.</span></h1><p class="muted">A little friendly competition never hurt.</p></div><div class="panel" style="max-width:650px"><div class="empty"><b>No leaderboard data yet.</b><p>Leaderboards will appear when KALAN has real player accounts and recorded scores.</p></div></div></section>
 <footer class="footer"><span>© 2026 KALAN</span><span>Made for players, by players.</span><span><i class="live"></i>Prototype online</span></footer></main></div>
-<div class="modal" id="profile-modal"><form id="profile-form"><div class="panel-head"><h3>Edit your profile</h3><button type="button" class="link" data-close>✕</button></div><label>Display name<input id="edit-name" maxlength="24" required></label><label>Bio<textarea id="edit-bio" rows="3" maxlength="160" placeholder="A little about you..."></textarea></label><label>Favorite game<input id="edit-favorite" maxlength="40" placeholder="What are you playing?"></label><label>Status message<input id="edit-status" maxlength="60" placeholder="What are you up to?"></label><div class="art-upload-grid"><label>Profile picture<input id="edit-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4"><small>PNG, JPG, WebP, GIF or MP4 · up to 20 MB</small></label><label>Profile banner<input id="edit-banner-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4"><small>Wide image recommended · up to 20 MB</small></label></div><button class="primary" style="width:100%">Save changes</button></form></div><div class="modal" id="public-profile-modal"><div class="panel-head"><h3>Player profile</h3><button class="link" data-close>✕</button></div><div id="public-profile-content"></div></div>
+<div class="modal" id="profile-modal"><form id="profile-form"><div class="panel-head"><h3>Edit your profile</h3><button type="button" class="link" data-close>✕</button></div><label>Display name<input id="edit-name" maxlength="24" required></label><label>Bio<textarea id="edit-bio" rows="3" maxlength="160" placeholder="A little about you..."></textarea></label><label>Favorite game<input id="edit-favorite" maxlength="40" placeholder="What are you playing?"></label><label>Status message<input id="edit-status" maxlength="60" placeholder="What are you up to?"></label><div class="art-upload-grid"><label>Profile picture<input id="edit-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4"><small>PNG, JPG, WebP, GIF or MP4 · up to 20 MB</small></label><label>Profile banner<input id="edit-banner-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4"><small>Wide image recommended · up to 20 MB</small></label></div><button class="primary" style="width:100%">Save changes</button></form></div><div class="modal" id="admin-account-modal" style="width:min(560px,calc(100% - 30px));max-height:88vh;overflow:auto"><div class="panel-head"><h3>Account details</h3><button class="link" id="admin-account-close" type="button">✕</button></div><div id="admin-account-detail"></div></div>
+<div class="modal" id="public-profile-modal"><div class="panel-head"><h3>Player profile</h3><button class="link" data-close>✕</button></div><div id="public-profile-content"></div></div>
 <div class="modal" id="players-modal"><div class="panel-head"><h3>Start a conversation</h3><button class="link" data-close>✕</button></div><div id="player-picker"></div></div><div class="modal" id="call-modal" style="width:min(760px,calc(100% - 24px));max-height:90vh;overflow:auto"><div class="panel-head"><h3 id="call-title">KALAN call</h3><button class="link" id="call-close">✕</button></div><div id="incoming-call" hidden><p id="incoming-call-label">Incoming call…</p><div style="display:flex;gap:8px"><button class="primary" id="accept-call">Accept</button><button class="friend-action" id="decline-call">Decline</button></div></div><div id="active-call" hidden><div id="call-videos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"><video id="remote-video" autoplay playsinline style="width:100%;max-height:360px;background:#080b12;border-radius:12px"></video><video id="local-video" autoplay muted playsinline style="width:100%;max-height:220px;background:#080b12;border-radius:12px"></video></div><p id="call-status" class="muted">Connecting…</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="friend-action" id="toggle-mic">Mute mic</button><button class="friend-action" id="toggle-camera">Turn camera on</button><button class="friend-action" id="hangup-call" style="border-color:#a44;color:#ffaaaa">Hang up</button></div></div><p id="call-note" class="muted" style="font-size:11px">Calls use your browser’s microphone and camera permissions. Camera starts off.</p></div><div class="toast" id="toast"></div>
 <script>
 function profileMedia(url,alt,cls=''){const path=String(url).split('?')[0].toLowerCase(),video=path.endsWith('.mp4');return video?'<video class="'+cls+'" src="'+esc(url)+'" aria-label="'+esc(alt)+'" autoplay muted loop playsinline></video>':'<img class="'+cls+'" src="'+esc(url)+'" alt="'+esc(alt)+'">';}
@@ -897,7 +914,7 @@ refreshSession();
    const {data,error}=await db.functions.invoke('kalan-admin',{body:{action,user_id,reason}});
    if(error){toast('Admin action failed: '+error.message);return false;}
    if(data?.error){toast(data.error);return false;}
-   toast(data?.message||'Admin action complete.');await loadAdminBans();return true;
+   toast(data?.message||'Admin action complete.');await loadAdminBans();await loadAdminAccounts();return true;
  }
  async function loadAdminBans(){
    if(!isAdmin)return;
@@ -907,11 +924,24 @@ refreshSession();
    $('admin-bans').innerHTML=bans.length?bans.map(b=>'<div class="friend-card"><div class="avatar">!</div><div class="who"><b>'+esc(b.profile?.display_name||b.profile?.username||'Unknown player')+'</b><small>@'+esc(b.profile?.username||'unknown')+' · '+esc(b.reason||'No reason given')+'</small></div><button class="friend-action accept" data-admin-unban="'+b.user_id+'">Unban</button></div>').join(''):'<div class="empty">No banned accounts.</div>';
  }
  let adminAccounts=[];
+ const accountDate=value=>value?new Date(value).toLocaleString():'Never recorded';
+ async function showAdminAccount(id){
+   const a=adminAccounts.find(x=>x.id===id);if(!a)return;
+   const status=a.is_banned?'Banned':'Active';
+   const role=a.is_admin?'Administrator':'Regular member';
+   $('admin-account-detail').innerHTML='<div class="profile-identity"><h2 style="margin:0 0 4px">'+esc(a.display_name||a.username||'Unnamed account')+'</h2><span class="profile-badge">'+(a.is_admin?'✦ ADMIN':'PLAYER')+'</span></div><p class="muted" style="margin:8px 0 16px">@'+esc(a.username||'username not set')+'</p><div class="account-detail-grid"><div><small>Email</small><b>'+esc(a.email||'No email address')+'</b></div><div><small>Role</small><b>'+role+'</b></div><div><small>Account status</small><b>'+status+'</b></div><div><small>Joined</small><b>'+esc(accountDate(a.created_at))+'</b></div><div><small>Last sign-in</small><b>'+esc(accountDate(a.last_sign_in_at))+'</b></div><div><small>Email verification</small><b>'+(a.email_confirmed_at?'Verified':'Not verified')+'</b></div><div style="grid-column:1/-1"><small>Account ID</small><b style="overflow-wrap:anywhere">'+esc(a.id)+'</b></div></div><div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">'+(a.is_admin?'<span class="muted">Administrator accounts are protected from bans.</span>':a.is_banned?'<button class="friend-action accept" data-admin-unban="'+a.id+'">Unban account</button>':'<button class="friend-action decline" data-admin-ban="'+a.id+'">Ban account</button>')+'</div>';
+   $('admin-account-modal').classList.add('open');
+ }
  async function renderAdminAccounts(){
    const q=($('admin-account-search')?.value||'').trim().toLowerCase();
-   const rows=adminAccounts.filter(a=>[a.display_name,a.username,a.email].some(v=>String(v||'').toLowerCase().includes(q)));
-   $('admin-account-count').textContent=adminAccounts.length+' account'+(adminAccounts.length===1?'':'s');
-   $('admin-account-list').innerHTML=rows.length?rows.map(a=>'<div class="friend-card"><div class="avatar">'+initials(a.display_name||a.username||a.email||'?')+'</div><div class="who"><b>'+esc(a.display_name||a.username||'Unnamed account')+'</b><small>@'+esc(a.username||'username not set')+'</small><small>'+esc(a.email||'No email address')+'</small></div></div>').join(''):'<div class="empty">'+(adminAccounts.length?'No accounts match your search.':'No registered accounts found.')+'</div>';
+   const filter=$('admin-account-filter')?.value||'all';
+   const rows=adminAccounts.filter(a=>{
+     const matchesSearch=[a.display_name,a.username,a.email].some(v=>String(v||'').toLowerCase().includes(q));
+     const matchesFilter=filter==='all'||(filter==='admin'&&a.is_admin)||(filter==='member'&&!a.is_admin)||(filter==='banned'&&a.is_banned)||(filter==='active'&&!a.is_banned);
+     return matchesSearch&&matchesFilter;
+   });
+   $('admin-account-count').textContent=rows.length+' shown · '+adminAccounts.length+' total';
+   $('admin-account-list').innerHTML=rows.length?rows.map(a=>'<div class="friend-card"><div class="avatar">'+initials(a.display_name||a.username||a.email||'?')+'</div><div class="who"><b>'+esc(a.display_name||a.username||'Unnamed account')+'</b><small>@'+esc(a.username||'username not set')+' · '+esc(a.email||'No email address')+'</small><small><span class="account-state '+(a.is_banned?'banned':'active')+'">'+(a.is_banned?'● BANNED':'● ACTIVE')+'</span> · '+(a.is_admin?'<span class="account-role">ADMIN</span>':'Regular member')+'</small></div><button class="friend-action" data-admin-account-view="'+a.id+'">Details</button>'+(a.is_admin?'<button class="friend-action" disabled title="Admin accounts cannot be banned">Protected</button>':a.is_banned?'<button class="friend-action accept" data-admin-unban="'+a.id+'">Unban</button>':'<button class="friend-action decline" data-admin-ban="'+a.id+'">Ban</button>')+'</div>').join(''):'<div class="empty">'+(adminAccounts.length?'No accounts match this search or filter.':'No registered accounts found.')+'</div>';
  }
  async function loadAdminAccounts(){
    if(!isAdmin)return;
@@ -923,6 +953,9 @@ refreshSession();
  }
  $('admin-account-refresh').addEventListener('click',loadAdminAccounts);
  $('admin-account-search').addEventListener('input',renderAdminAccounts);
+ $('admin-account-filter').addEventListener('change',renderAdminAccounts);
+ $('admin-account-close').addEventListener('click',()=>$('admin-account-modal').classList.remove('open'));
+ document.addEventListener('click',e=>{const v=e.target.closest('[data-admin-account-view]');if(v)showAdminAccount(v.dataset.adminAccountView);});
  async function search(){
    if(!me){toast('Sign in first.');return;}const q=$('member-search').value.trim();if(q.length<3){toast('Enter at least 3 characters.');return;}
    const {data,error}=await db.from('profiles').select('id,username,display_name,bio,favorite_game,status_message').ilike('username',q.replace(/[%_]/g,'')+'%').neq('id',me.id).limit(20);
