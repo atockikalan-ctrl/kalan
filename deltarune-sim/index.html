@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09060f">
+  <meta name="description" content="A personal, offline-friendly fan battle simulator preservation project.">
+  <title>Fight Archive — Battle Simulator</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Fight Archive home">
+        <span class="brand-mark">♥</span>
+        <span><strong>FIGHT ARCHIVE</strong><small>PERSONAL PRESERVATION PROJECT</small></span>
+      </a>
+      <div class="top-status"><span class="status-dot"></span> LOCAL BUILD <span class="version">0.1.0</span></div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">A FAN-MADE BATTLE SIMULATOR</p>
+      <h1>Every battle<br><em>deserves a save point.</em></h1>
+      <p class="intro-copy">An independent preservation project. Start with an original demo encounter, then expand the archive with fights and features over time.</p>
+    </section>
+
+    <section class="workspace" aria-label="Simulator">
+      <aside class="side-panel">
+        <div class="panel-heading"><span>ARCHIVE</span><span class="tiny-count">01 DEMO</span></div>
+        <button class="fight-card selected" id="demoFight" type="button">
+          <span class="fight-icon">✦</span>
+          <span class="fight-info"><strong>The Hollow</strong><small>Original demo encounter</small></span>
+          <span class="fight-arrow">›</span>
+        </button>
+        <div class="locked-card"><span>＋</span><span><strong>More encounters</strong><small>Added as they are implemented</small></span></div>
+        <div class="side-note"><span class="note-symbol">⌁</span><p>This archive is designed to work locally. Your progress stays in this browser.</p></div>
+      </aside>
+
+      <section class="battle-panel">
+        <div class="battle-head">
+          <div><span class="eyebrow">SELECTED ENCOUNTER</span><h2 id="encounterTitle">THE HOLLOW</h2></div>
+          <span class="encounter-tag" id="battleState">READY</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="battle" width="640" height="420" aria-label="Battle arena. Use arrow keys or WASD to move."></canvas>
+          <div class="canvas-hint" id="canvasHint">PRESS <kbd>ENTER</kbd> OR <kbd>Z</kbd> TO BEGIN</div>
+        </div>
+        <div class="battle-controls">
+          <div class="controls-copy"><strong>CONTROLS</strong><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> MOVE <i>·</i> <kbd>Z</kbd> CONFIRM <i>·</i> <kbd>X</kbd> BACK</span></div>
+          <div class="control-actions">
+            <button class="ghost-button" id="practiceBtn" type="button">PRACTICE</button>
+            <button class="primary-button" id="startBtn" type="button">START FIGHT <span>↗</span></button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <span>INDEPENDENT FAN PROJECT · NOT AFFILIATED WITH TOBY FOX</span>
+      <span id="saveStatus">LOCAL SAVE READY</span>
+    </footer>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>
